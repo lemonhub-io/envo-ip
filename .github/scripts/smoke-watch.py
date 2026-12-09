@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 from selectors import DefaultSelector, EVENT_READ
 import subprocess
@@ -7,11 +8,22 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 
-def verify_reports(executable, output):
+def verify_reports(executable, output, hosts):
+    unmanaged = b"127.0.0.1\tlocalhost\r\n10.0.0.1\tlocal.example.test # unmanaged"
+    bom = b"\xef\xbb\xbf"
+    legacy_ip = b"192.0.2.1"
+    existing = b"192.0.2.2\tother.example.test\r\n"
+    hosts.write_bytes(
+        bom + b"# BEGIN ENVO HOSTS\r\n" + legacy_ip + b"\tedge.example.test\r\n"
+        + existing + b"# END ENVO HOSTS\r\n" + unmanaged
+    )
+    hosts.chmod(0o640)
+    os.setxattr(hosts, "user.envo-smoke", b"preserve")
     command = [
         executable, "watch", "--output", str(output), "--interval", "1s",
         "--samples", "16", "--finalists", "6", "--download-bytes", "131072",
-        "--download-timeout-secs", "10",
+        "--download-timeout-secs", "10", "--hosts-file", str(hosts),
+        "--host", "EDGE.example.test.", "--host", "cdn.example.test",
     ]
     with subprocess.Popen(command, stderr=subprocess.PIPE, text=True) as watcher:
         try:
@@ -33,6 +45,14 @@ def verify_reports(executable, output):
                     assert report["best_ip"] == results[0]["ip"]
                     speeds = [result["download_mbps"] for result in results]
                     assert speeds[-1] > 0 and speeds == sorted(speeds, reverse=True)
+                    contents = hosts.read_bytes()
+                    winning_ip = report["best_ip"].encode("ascii")
+                    assert contents.count(winning_ip + b"\tedge.example.test\r\n") == 1
+                    assert contents.count(winning_ip + b"\tcdn.example.test\r\n") == 1
+                    assert contents.startswith(bom) and contents.endswith(unmanaged)
+                    assert existing in contents and legacy_ip not in contents
+                    assert hosts.stat().st_mode & 0o777 == 0o640
+                    assert os.getxattr(hosts, "user.envo-smoke") == b"preserve"
                     previous_time = report["measured_at_unix"]
                     print(line, flush=True)
         finally:
@@ -44,8 +64,15 @@ def verify_reports(executable, output):
                     watcher.kill()
                     watcher.wait()
         assert watcher.returncode == 0, f"Envo exited with status {watcher.returncode}"
+    clear = [executable, "clear-hosts", "--hosts-file", str(hosts)]
+    subprocess.run(clear + ["--host", "edge.example.test"], check=True)
+    assert b"\tedge.example.test\r\n" not in hosts.read_bytes()
+    assert b"\tcdn.example.test\r\n" in hosts.read_bytes()
+    subprocess.run(clear, check=True)
+    assert hosts.read_bytes() == bom + unmanaged
 
 
 if __name__ == "__main__":
     with TemporaryDirectory() as directory:
-        verify_reports(sys.argv[1], Path(directory) / "ranking.json")
+        directory = Path(directory)
+        verify_reports(sys.argv[1], directory / "ranking.json", directory / "hosts")

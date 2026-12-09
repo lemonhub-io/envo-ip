@@ -14,6 +14,21 @@ Read `.best_ip` for the winner and `.results` for the ranking. `measured_at_unix
 
 The Linux x86-64 executable is also available in the `envo-linux-x86_64` artifact from successful workflow runs. [Linux build workflow](https://github.com/lemonhub-io/envo/actions/workflows/linux.yml)
 
+## Automatically update hosts
+
+Pass `--host` to `watch` or `scan` for each Cloudflare hostname to map to the winner. For a particular service, use its HTTPS download resource as `--url` so Envo tests the same hostname it maps.
+
+```sh
+sudo envo watch --interval 30m --output /var/tmp/envo.json \
+  --host edge.example.com --url https://edge.example.com/test.bin
+```
+
+Envo writes mappings in its own block and preserves the rest of the file. A hostname already mapped outside that block triggers an error. Each successful round adds or updates the requested hostnames and leaves other Envo mappings in place. A failed scan keeps the previous mappings. An update error is logged even if the measurement report was saved.
+
+The default file is `/etc/hosts` on Unix or `%SystemRoot%\System32\drivers\etc\hosts` on Windows. The command needs permission to create a lock file and replace hosts in the same directory. Use `--hosts-file PATH` to target an existing alternate file.
+
+Stop the watcher before clearing a mapping it manages. Run `sudo envo clear-hosts --host edge.example.com` to clear one hostname or omit `--host` to clear the full Envo block. Pass the same `--hosts-file` when using an alternate file.
+
 ## Measurement
 
 - Each round refreshes the Cloudflare IP list. Envo randomly samples across its CIDRs without expanding the address space. By default it samples 64 IPv4 addresses. Use `--family ipv6` for IPv6 or `--family dual` for both families. [Cloudflare IP API](https://developers.cloudflare.com/api/ips/methods/list/)
@@ -22,4 +37,4 @@ The Linux x86-64 executable is also available in the `envo-linux-x86_64` artifac
 
 Use `envo scan --help` for sampling and timeout controls. To measure a particular Cloudflare-hosted service, pass `--url https://example.com/test.bin` with a DNS hostname and a resource that returns HTTP 200 and at least `--download-bytes` uncompressed bytes. `--ranges FILE` accepts an IP or CIDR per line, with optional `#` comments.
 
-The `ranges` and `sample` modules discover and select candidates, `probe` makes network measurements, `scan` owns the ranking, and `report` publishes the results. The CLI owns scheduling and shutdown.
+The `ranges` and `sample` modules discover and select candidates, `probe` makes network measurements, `scan` owns the ranking, `report` publishes the results, and `hosts` applies hostname mappings. The CLI owns scheduling and shutdown.

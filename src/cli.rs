@@ -15,6 +15,8 @@ pub enum Command {
     Scan {
         #[command(flatten)]
         options: ScanOptions,
+        #[command(flatten)]
+        mapping: HostsOptions,
         /// Also save the ranking to this file
         #[arg(long)]
         output: Option<PathBuf>,
@@ -23,6 +25,8 @@ pub enum Command {
     Watch {
         #[command(flatten)]
         options: ScanOptions,
+        #[command(flatten)]
+        mapping: HostsOptions,
         /// Time between completion of one scan and start of the next
         #[arg(long, default_value = "30m", value_parser = interval)]
         interval: Duration,
@@ -30,6 +34,25 @@ pub enum Command {
         #[arg(long, default_value = "envo.json")]
         output: PathBuf,
     },
+    /// Remove Envo mappings from the hosts file
+    ClearHosts {
+        /// Hostname to remove from Envo mappings or omit to remove all
+        #[arg(long = "host", value_name = "HOSTNAME", value_parser = crate::hosts::hostname)]
+        hosts: Vec<String>,
+        /// Hosts file to edit instead of the system file
+        #[arg(long, value_name = "PATH")]
+        hosts_file: Option<PathBuf>,
+    },
+}
+
+#[derive(Args)]
+pub struct HostsOptions {
+    /// Map this hostname to the winning IP after each successful scan
+    #[arg(long = "host", value_name = "HOSTNAME", value_parser = crate::hosts::hostname)]
+    pub hosts: Vec<String>,
+    /// Hosts file to edit instead of the system file
+    #[arg(long, value_name = "PATH", requires = "hosts")]
+    pub hosts_file: Option<PathBuf>,
 }
 
 #[derive(Args)]

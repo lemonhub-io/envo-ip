@@ -1,4 +1,5 @@
 mod cli;
+mod hosts;
 mod probe;
 mod ranges;
 mod report;
@@ -12,6 +13,8 @@ use clap::Parser;
 
 use crate::{
     cli::{Cli, Command},
+    hosts::{HostsFile, Mapping},
+    report::Report,
     scan::Scanner,
 };
 
@@ -28,38 +31,54 @@ async fn main() -> ExitCode {
 
 async fn run(cli: Cli) -> Result<()> {
     match cli.command {
-        Command::Scan { options, output } => {
+        Command::Scan {
+            options,
+            mapping,
+            output,
+        } => {
             let scanner = Scanner::new(options)?;
+            let mapping = Mapping::new(mapping.hosts_file, mapping.hosts, output.as_deref())?;
             let previous = output
                 .as_deref()
                 .and_then(|path| report::previous_ip(path, scanner.origin()));
             let result = scanner.scan(previous).await?;
-            if let Some(path) = output {
-                result.save(&path)?;
-            }
+            publish(&result, output.as_deref(), mapping.as_ref())?;
             result.write(io::stdout().lock())
         }
         Command::Watch {
             options,
+            mapping,
             interval,
             output,
         } => {
             let scanner = Scanner::new(options)?;
+            let mapping = Mapping::new(mapping.hosts_file, mapping.hosts, Some(&output))?;
             tokio::select! {
                 result = shutdown() => result?,
-                () = watch(&scanner, &output, interval) => (),
+                () = watch(&scanner, &output, interval, mapping.as_ref()) => (),
             }
             Ok(())
         }
+        Command::ClearHosts { hosts, hosts_file } => HostsFile::new(hosts_file)?.clear(&hosts),
     }
 }
 
-async fn watch(scanner: &Scanner, output: &Path, interval: Duration) {
+fn publish(result: &Report, output: Option<&Path>, mapping: Option<&Mapping>) -> Result<()> {
+    if let Some(path) = output {
+        result.save(path)?;
+    }
+    if let Some(mapping) = mapping {
+        mapping.apply(result.best_ip)?;
+    }
+    Ok(())
+}
+
+async fn watch(scanner: &Scanner, output: &Path, interval: Duration, mapping: Option<&Mapping>) {
     let mut previous = report::previous_ip(output, scanner.origin());
     loop {
         let round = async {
             let result = scanner.scan(previous).await?;
-            result.save(output)?;
+            publish(&result, Some(output), mapping)?;
             eprintln!(
                 "{}  {}  {:.2} Mbps  {}",
                 result.measured_at_unix,
