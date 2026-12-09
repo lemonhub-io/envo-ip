@@ -1,4 +1,4 @@
-use std::{path::PathBuf, time::Duration};
+use std::{net::IpAddr, path::PathBuf, time::Duration};
 
 use clap::{Args, Parser, Subcommand, ValueEnum, value_parser};
 
@@ -67,7 +67,7 @@ pub struct ScanOptions {
     #[arg(long)]
     pub url: Option<String>,
     /// Maximum number of IPs to sample
-    #[arg(long, default_value_t = 64, value_parser = value_parser!(u16).range(1..=16384))]
+    #[arg(long, default_value_t = 128, value_parser = value_parser!(u16).range(1..=16384))]
     pub samples: u16,
     /// Maximum number of simultaneous TCP probes
     #[arg(long, default_value_t = 24, value_parser = value_parser!(u16).range(1..=256))]
@@ -78,15 +78,30 @@ pub struct ScanOptions {
     /// Deadline per TCP connection in milliseconds
     #[arg(long, default_value_t = 750, value_parser = value_parser!(u64).range(1..=60000))]
     pub connect_timeout_ms: u64,
+    /// Deadline for verifying the target over HTTPS in milliseconds
+    #[arg(long, default_value_t = 3000, value_parser = value_parser!(u64).range(1..=60000))]
+    pub https_timeout_ms: u64,
     /// Maximum number of IPs to download from
     #[arg(long, default_value_t = 6, value_parser = value_parser!(u8).range(1..=64))]
     pub finalists: u8,
-    /// Number of payload bytes per download
+    /// Maximum number of payload bytes per download
     #[arg(long, default_value_t = 4 * 1024 * 1024, value_parser = value_parser!(u64).range(1..=64 * 1024 * 1024))]
     pub download_bytes: u64,
+    /// Body observation window in milliseconds or zero to require the full payload
+    #[arg(long, default_value_t = 1500, value_parser = value_parser!(u64).range(0..=600000))]
+    pub download_window_ms: u64,
     /// Deadline per HTTPS download in seconds
     #[arg(long, default_value_t = 12, value_parser = value_parser!(u64).range(1..=600))]
     pub download_timeout_secs: u64,
+    /// Explicit reference IP from the selected ranges
+    #[arg(long)]
+    pub baseline: Option<IpAddr>,
+    /// Number of paired reference and challenger retests
+    #[arg(long, default_value_t = 3, value_parser = value_parser!(u8).range(1..=9))]
+    pub confirm_rounds: u8,
+    /// Minimum median paired speed gain required to replace a working reference
+    #[arg(long, default_value_t = 10, value_parser = value_parser!(u16).range(0..=1000))]
+    pub min_gain_percent: u16,
 }
 
 #[derive(Clone, Copy, ValueEnum)]

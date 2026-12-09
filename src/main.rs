@@ -5,6 +5,7 @@ mod ranges;
 mod report;
 mod sample;
 mod scan;
+mod selection;
 
 use std::{io, path::Path, process::ExitCode, time::Duration};
 
@@ -68,7 +69,7 @@ fn publish(result: &Report, output: Option<&Path>, mapping: Option<&Mapping>) ->
         result.save(path)?;
     }
     if let Some(mapping) = mapping {
-        mapping.apply(result.best_ip)?;
+        mapping.apply(result.selected_ip)?;
     }
     Ok(())
 }
@@ -79,14 +80,19 @@ async fn watch(scanner: &Scanner, output: &Path, interval: Duration, mapping: Op
         let round = async {
             let result = scanner.scan(previous).await?;
             publish(&result, Some(output), mapping)?;
+            let selected = result
+                .results
+                .iter()
+                .find(|row| row.ip == result.selected_ip)
+                .expect("the selected IP has a successful measurement");
             eprintln!(
                 "{}  {}  {:.2} Mbps  {}",
                 result.measured_at_unix,
-                result.best_ip,
-                result.results[0].download_mbps,
+                selected.ip,
+                selected.download_mbps,
                 output.display(),
             );
-            Ok::<_, anyhow::Error>(result.best_ip)
+            Ok::<_, anyhow::Error>(result.selected_ip)
         };
         match round.await {
             Ok(ip) => previous = Some(ip),

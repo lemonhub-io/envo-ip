@@ -1,6 +1,6 @@
 # Envo
 
-Envo measures Cloudflare edge IPs from the network where it runs and ranks the tested IPs by HTTPS download speed.
+Envo measures Cloudflare edge IPs from the network where it runs and confirms whether a candidate is worth switching to.
 
 ```sh
 cargo install --locked --path .
@@ -10,13 +10,13 @@ envo watch --interval 30m --output envo.json
 
 Rust 1.90 or later is required to build from source. `scan` prints JSON to stdout. `watch` runs immediately and waits the configured interval after each round. A successful round atomically replaces the output file. A failed round logs to stderr and keeps the last successful file. Send `SIGTERM` or press Ctrl+C to stop it.
 
-Read `.best_ip` for the winner and `.results` for the ranking. `measured_at_unix` is the last successful measurement time in Unix seconds. The result file can feed a local consumer or monitoring system.
+Read `.selected_ip` for the route Envo applies, `.best_ip` for the top measured download rate, and `.selection` for the reference, individual paired results, and reason for the decision. `measured_at_unix` is the last successful measurement time in Unix seconds.
 
 The Linux x86-64 executable is also available in the `envo-linux-x86_64` artifact from successful workflow runs. [Linux build workflow](https://github.com/lemonhub-io/envo/actions/workflows/linux.yml)
 
 ## Automatically update hosts
 
-Pass `--host` to `watch` or `scan` for each Cloudflare hostname to map to the winner. For a particular service, use its HTTPS download resource as `--url` so Envo tests the same hostname it maps.
+Pass `--host` to `watch` or `scan` for each Cloudflare hostname to map to the selected IP. For a particular service, use its HTTPS download resource as `--url` so Envo tests the same hostname it maps.
 
 ```sh
 sudo envo watch --interval 30m --output /var/tmp/envo.json \
@@ -31,9 +31,11 @@ Stop the watcher before clearing a mapping it manages. Run `sudo envo clear-host
 
 ## Measurement
 
-- Each round refreshes the Cloudflare IP list. Envo randomly samples across its CIDRs without expanding the address space. By default it samples 64 IPv4 addresses. Use `--family ipv6` for IPv6 or `--family dual` for both families. [Cloudflare IP API](https://developers.cloudflare.com/api/ips/methods/list/)
-- At most 24 IPs are probed concurrently by default. Each candidate must pass a majority of three TCP connection attempts. Successful attempt count and median latency determine the shortlist. When there is room, Envo retests the previous winner alongside new candidates.
-- Up to six finalists each download 4 MiB. Downloads run one at a time, with TLS verification against the original hostname and the connection pinned to the candidate IP. Download speed is measured from request start through receipt of the requested bytes, including connection setup and server response time. The default payload budget is 24 MiB per round. [Cloudflare Speed Test](https://github.com/cloudflare/speedtest/blob/main/README.md)
+- Envo refreshes the Cloudflare IP list and samples across its CIDRs without expanding the address space. The default is 128 IPv4 addresses with 24 concurrent probes. Use `--family ipv6` for IPv6 or `--family dual` for both families. [Cloudflare IP API](https://developers.cloudflare.com/api/ips/methods/list/)
+- A candidate must pass a majority of TCP connection attempts and receive a verified HTTPS response from the target hostname. The shortlist favors a mix of observed Cloudflare data centers and IPv4 `/24` or IPv6 `/48` networks. This borrows lightweight HTTP screening and response-header diagnostics from [CloudflareSpeedTest](https://github.com/XIU2/CloudflareSpeedTest#httping).
+- Downloads run one at a time. Each measurement stops at the payload cap, body window, or request deadline. Window-limited measurements need at least 32 KiB, or the payload cap if it is smaller. The report separates time to response headers, effective request-to-body speed, and body speed when the body timing is long enough to measure. Use `--download-window-ms 0` to require the full payload. [Cloudflare Speed Test methodology](https://github.com/cloudflare/speedtest/blob/main/README.md#measurement-config)
+- Envo uses `--baseline`, the previous selected IP, or an eligible IP from the system resolver as the reference, in that order. The strongest screening challenger and reference are retested in alternating order. The default requires at least two matched pairs, comparable download reliability, and a median gain of at least 10% to replace a working reference. A challenger with a majority of valid downloads may also replace a reference that fails most retests. Use `--confirm-rounds` and `--min-gain-percent` to adjust the policy.
+- With the default six finalists, three confirmation pairs, and 4 MiB cap, a scan uses at most 48 MiB of download payload. Custom `--ranges` scans use only addresses in that file and can use `--baseline` to name a reference within those ranges.
 
 Use `envo scan --help` for sampling and timeout controls. To measure a particular Cloudflare-hosted service, pass `--url https://example.com/test.bin` with a DNS hostname and a resource that returns HTTP 200 and at least `--download-bytes` uncompressed bytes. `--ranges FILE` accepts an IP or CIDR per line, with optional `#` comments.
 
@@ -47,4 +49,4 @@ python3 scripts/compare.py --envo ./envo --previous 192.0.2.1 > comparison.json
 
 The retest rotates the candidate order and uses the same hostname, payload, and timeout for each address. The JSON includes per-round measurements, completion counts, and median speed and TCP latency for successful downloads. Candidates with more complete downloads rank first, followed by median speed. The baseline is the best-ranked address from the local resolver.
 
-The `ranges` and `sample` modules discover and select candidates, `probe` makes network measurements, `scan` owns the ranking, `report` publishes the results, and `hosts` applies hostname mappings. The CLI owns scheduling and shutdown.
+The `ranges` and `sample` modules discover candidates, `probe` measures connections and downloads, `selection` owns shortlist diversity and the switching policy, and `scan` runs those stages. `report` publishes the results and `hosts` applies mappings. The CLI owns scheduling and shutdown.

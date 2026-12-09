@@ -42,11 +42,20 @@ def verify_reports(executable, output, hosts):
                     assert report["measured_at_unix"] > previous_time
                     assert report["candidates"] == 16
                     assert 0 < len(results) <= report["downloads_attempted"] <= 6
+                    assert report["downloads_attempted"] <= report["https_verified"] <= report["reachable"]
                     assert report["best_ip"] == results[0]["ip"]
+                    selection = report["selection"]
+                    selected_ip = report["selected_ip"]
+                    assert selected_ip in {result["ip"] for result in results}
+                    if selection["decision"] in {"retain_reference", "reference_only"}:
+                        assert selected_ip == selection["reference_ip"]
+                    if selection["decision"] == "confirmed_gain":
+                        assert selected_ip == selection["challenger_ip"]
+                        assert selection["median_paired_gain_percent"] >= selection["min_gain_percent"]
                     speeds = [result["download_mbps"] for result in results]
                     assert speeds[-1] > 0 and speeds == sorted(speeds, reverse=True)
                     contents = hosts.read_bytes()
-                    winning_ip = report["best_ip"].encode("ascii")
+                    winning_ip = selected_ip.encode("ascii")
                     assert contents.count(winning_ip + b"\tedge.example.test\r\n") == 1
                     assert contents.count(winning_ip + b"\tcdn.example.test\r\n") == 1
                     assert contents.startswith(bom) and contents.endswith(unmanaged)

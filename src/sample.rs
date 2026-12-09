@@ -3,7 +3,7 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use ipnet::IpNet;
 use rand::{Rng, SeedableRng, rngs::SmallRng, seq::SliceRandom};
 
-pub fn candidates(ranges: &[IpNet], count: usize, previous: Option<IpAddr>) -> Vec<IpAddr> {
+pub fn candidates(ranges: &[IpNet], count: usize, seeds: &[IpAddr]) -> Vec<IpAddr> {
     let mut random = SmallRng::from_rng(&mut rand::rng());
     let mut pools: Vec<_> = ranges
         .iter()
@@ -11,13 +11,11 @@ pub fn candidates(ranges: &[IpNet], count: usize, previous: Option<IpAddr>) -> V
         .collect();
     pools.shuffle(&mut random);
     let mut candidates = Vec::with_capacity(count);
-    if let Some(previous) = previous {
-        candidates.push(previous);
-    }
+    candidates.extend_from_slice(seeds);
 
     while candidates.len() < count && !pools.is_empty() {
         for pool in &mut pools {
-            if let Some(ip) = pool.next().filter(|ip| Some(*ip) != previous) {
+            if let Some(ip) = pool.next().filter(|ip| !seeds.contains(ip)) {
                 candidates.push(ip);
                 if candidates.len() == count {
                     break;

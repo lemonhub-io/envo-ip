@@ -77,6 +77,9 @@ def main() -> int:
         args.envo, "scan", "--family", "ipv4", "--download-bytes", str(args.bytes),
         "--download-timeout-secs", str(args.timeout),
     ]
+    help_text = subprocess.run([args.envo, "scan", "--help"], check=True, capture_output=True, text=True).stdout
+    if "--download-window-ms" in help_text:
+        command += ["--download-window-ms", "0"]
     if args.url:
         command += ["--url", args.url]
 
