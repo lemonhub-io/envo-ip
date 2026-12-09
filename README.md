@@ -37,4 +37,14 @@ Stop the watcher before clearing a mapping it manages. Run `sudo envo clear-host
 
 Use `envo scan --help` for sampling and timeout controls. To measure a particular Cloudflare-hosted service, pass `--url https://example.com/test.bin` with a DNS hostname and a resource that returns HTTP 200 and at least `--download-bytes` uncompressed bytes. `--ranges FILE` accepts an IP or CIDR per line, with optional `#` comments.
 
+## Compare measured routes
+
+Run the comparison with Python 3.9 or later from the network where you plan to use the winning IP. It screens Cloudflare candidates and then retests the finalists alongside IPv4 addresses returned by the local resolver. Pass `--previous IP` to retest an incumbent in the same rounds.
+
+```sh
+python3 scripts/compare.py --envo ./envo --previous 192.0.2.1 > comparison.json
+```
+
+The retest rotates the candidate order and uses the same hostname, payload, and timeout for each address. The JSON includes per-round measurements, completion counts, and median speed and TCP latency for successful downloads. Candidates with more complete downloads rank first, followed by median speed. The baseline is the best-ranked address from the local resolver.
+
 The `ranges` and `sample` modules discover and select candidates, `probe` makes network measurements, `scan` owns the ranking, `report` publishes the results, and `hosts` applies hostname mappings. The CLI owns scheduling and shutdown.
