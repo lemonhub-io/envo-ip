@@ -31,10 +31,12 @@ pub struct Probe {
     custom: bool,
 }
 
+#[derive(Clone, Copy)]
 pub struct TcpSample {
     pub ip: IpAddr,
     pub median: Duration,
     pub successes: u8,
+    pub attempts: u8,
 }
 
 pub struct Eligible {
@@ -115,16 +117,22 @@ impl Probe {
         }
     }
 
-    pub async fn tcp(&self, ip: IpAddr) -> Option<TcpSample> {
+    pub async fn tcp(&self, ip: IpAddr, control: bool) -> Option<TcpSample> {
         let addr = SocketAddr::new(ip, self.port);
-        let required = usize::from(self.attempts / 2 + 1);
-        let mut times = Vec::with_capacity(usize::from(self.attempts));
-        for attempt in 1..=self.attempts {
+        // Give known routes a second chance before discarding the comparison reference.
+        let attempts = if control {
+            self.attempts.max(3)
+        } else {
+            self.attempts
+        };
+        let required = usize::from(attempts / 2 + 1);
+        let mut times = Vec::with_capacity(usize::from(attempts));
+        for attempt in 1..=attempts {
             let start = Instant::now();
             if let Ok(Ok(_)) = timeout(self.connect_timeout, TcpStream::connect(addr)).await {
                 times.push(start.elapsed());
             }
-            if times.len() + usize::from(self.attempts - attempt) < required {
+            if times.len() + usize::from(attempts - attempt) < required {
                 return None;
             }
         }
@@ -135,6 +143,7 @@ impl Probe {
             ip,
             median,
             successes: times.len() as u8,
+            attempts,
         })
     }
 

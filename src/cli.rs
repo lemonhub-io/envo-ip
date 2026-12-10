@@ -66,14 +66,14 @@ pub struct ScanOptions {
     /// HTTPS download URL with a DNS hostname
     #[arg(long)]
     pub url: Option<String>,
-    /// Maximum number of IPs to sample
-    #[arg(long, default_value_t = 128, value_parser = value_parser!(u16).range(1..=16384))]
-    pub samples: u16,
+    /// Limit samples for the selected address families
+    #[arg(long, value_parser = value_parser!(u16).range(1..=16384))]
+    pub samples: Option<u16>,
     /// Maximum number of simultaneous TCP probes
-    #[arg(long, default_value_t = 24, value_parser = value_parser!(u16).range(1..=256))]
+    #[arg(long, default_value_t = 256, value_parser = value_parser!(u16).range(1..=256))]
     pub concurrency: u16,
     /// TCP connection attempts per IP
-    #[arg(long, default_value_t = 3, value_parser = value_parser!(u8).range(1..=9))]
+    #[arg(long, default_value_t = 1, value_parser = value_parser!(u8).range(1..=9))]
     pub attempts: u8,
     /// Deadline per TCP connection in milliseconds
     #[arg(long, default_value_t = 750, value_parser = value_parser!(u64).range(1..=60000))]
@@ -81,6 +81,9 @@ pub struct ScanOptions {
     /// Deadline for verifying the target over HTTPS in milliseconds
     #[arg(long, default_value_t = 3000, value_parser = value_parser!(u64).range(1..=60000))]
     pub https_timeout_ms: u64,
+    /// Maximum number of TCP candidates to verify over HTTPS
+    #[arg(long, default_value_t = 64, value_parser = value_parser!(u16).range(1..=1024))]
+    pub https_candidates: u16,
     /// Maximum number of IPs to download from
     #[arg(long, default_value_t = 6, value_parser = value_parser!(u8).range(1..=64))]
     pub finalists: u8,
@@ -96,6 +99,9 @@ pub struct ScanOptions {
     /// Explicit reference IP from the selected ranges
     #[arg(long)]
     pub baseline: Option<IpAddr>,
+    /// Maximum number of finalists to retest against the reference
+    #[arg(long, default_value_t = 3, value_parser = value_parser!(u8).range(1..=8))]
+    pub challengers: u8,
     /// Number of paired reference and challenger retests
     #[arg(long, default_value_t = 3, value_parser = value_parser!(u8).range(1..=9))]
     pub confirm_rounds: u8,

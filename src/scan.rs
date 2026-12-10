@@ -1,7 +1,7 @@
 use std::{
-    cmp::Reverse,
+    collections::HashSet,
     net::IpAddr,
-    time::{Duration, SystemTime, UNIX_EPOCH},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
 use anyhow::{Context, Result, ensure};
@@ -13,21 +13,28 @@ use crate::{
     ranges::RangeSource,
     report::{RankedIp, Report},
     sample,
-    selection::{Decision, Pair, ReferenceSource, Selection, median, shortlist},
+    selection::{
+        Comparison, Decision, Pair, ReferenceSource, Selection, median, shortlist,
+        verification_order,
+    },
 };
+
+const MAX_HTTPS_CONCURRENCY: usize = 24;
 
 pub struct Scanner {
     ranges: RangeSource,
     probe: Probe,
     family: Family,
-    samples: usize,
+    samples: Option<usize>,
     concurrency: usize,
+    https_candidates: usize,
     finalists: usize,
     attempts: u8,
     download_bytes: u64,
     download_window_ms: u64,
     baseline: Option<IpAddr>,
     use_system_resolver: bool,
+    challengers: usize,
     confirm_rounds: u8,
     min_gain_percent: u16,
 }
@@ -40,14 +47,16 @@ impl Scanner {
             ranges: RangeSource::new(options.ranges)?,
             probe,
             family: options.family,
-            samples: usize::from(options.samples),
+            samples: options.samples.map(usize::from),
             concurrency: usize::from(options.concurrency),
+            https_candidates: usize::from(options.https_candidates),
             finalists: usize::from(options.finalists),
             attempts: options.attempts,
             download_bytes: options.download_bytes,
             download_window_ms: options.download_window_ms,
             baseline: options.baseline,
             use_system_resolver,
+            challengers: usize::from(options.challengers),
             confirm_rounds: options.confirm_rounds,
             min_gain_percent: options.min_gain_percent,
         })
@@ -59,7 +68,7 @@ impl Scanner {
 
     async fn screen(&self, previous: Option<IpAddr>) -> Result<Screened> {
         let fetch_system = async {
-            if self.use_system_resolver && self.samples > 1 && self.finalists > 1 {
+            if self.use_system_resolver && self.samples != Some(1) && self.finalists > 1 {
                 self.probe.system_ips().await
             } else {
                 Vec::new()
@@ -67,8 +76,15 @@ impl Scanner {
         };
         let (ranges, system_ips) = tokio::join!(self.ranges.load(self.family), fetch_system);
         let ranges = ranges?;
+        let stratify_ipv4 = matches!(&self.ranges, RangeSource::Cloudflare(_))
+            && ranges
+                .iter()
+                .any(|range| matches!(range, ipnet::IpNet::V4(_)));
+        let mut samples = self
+            .samples
+            .unwrap_or_else(|| sample::default_count(&ranges, stratify_ipv4));
         let includes = |ip: &IpAddr| ranges.iter().any(|range| range.contains(ip));
-        let previous = previous.filter(|ip| self.samples > 1 && self.finalists > 1 && includes(ip));
+        let previous = previous.filter(|ip| samples > 1 && self.finalists > 1 && includes(ip));
         if let Some(ip) = self.baseline {
             ensure!(
                 includes(&ip),
@@ -78,38 +94,64 @@ impl Scanner {
         let system_ips: Vec<_> = system_ips.into_iter().filter(includes).collect();
         let mut seeds = Vec::new();
         for ip in self.baseline.into_iter().chain(previous) {
-            if !seeds.contains(&ip) && seeds.len() < self.samples {
+            if !seeds.contains(&ip) && seeds.len() < samples {
                 seeds.push(ip);
             }
         }
         for &ip in &system_ips {
-            if seeds.len() >= self.samples.saturating_sub(1) {
+            if seeds.len()
+                >= samples
+                    .saturating_sub(1)
+                    .min(self.https_candidates.saturating_sub(1))
+            {
                 break;
             }
             if !seeds.contains(&ip) {
                 seeds.push(ip);
             }
         }
-        let ips = sample::candidates(&ranges, self.samples, &seeds);
+        if self.samples.is_none() && stratify_ipv4 {
+            let ipv4_seeds = seeds.iter().filter_map(|&ip| sample::ipv4_subnet(ip));
+            samples += ipv4_seeds.clone().count() - ipv4_seeds.collect::<HashSet<_>>().len();
+        }
+        let ips = sample::candidates(
+            &ranges,
+            samples,
+            &seeds,
+            stratify_ipv4,
+            stratify_ipv4 && self.samples.is_none(),
+        );
         let candidates = ips.len();
-        let tcp: Vec<_> = stream::iter(ips)
-            .map(|ip| self.probe.tcp(ip))
+        let ipv4_subnets = ips
+            .iter()
+            .filter_map(|&ip| sample::ipv4_subnet(ip))
+            .collect::<HashSet<_>>()
+            .len();
+        let tcp_start = Instant::now();
+        let mut tcp: Vec<_> = stream::iter(ips)
+            .map(|ip| self.probe.tcp(ip, seeds.contains(&ip)))
             .buffer_unordered(self.concurrency)
             .filter_map(std::future::ready)
             .collect()
             .await;
+        let tcp_scan_ms = ms(tcp_start.elapsed());
         let reachable = tcp.len();
         ensure!(
             reachable > 0,
             "no TCP candidate passed out of {candidates} sampled IPs"
         );
 
-        let checks = stream::iter(tcp)
-            .map(|route| self.probe.verify(route))
-            .buffer_unordered(self.concurrency)
+        tcp.sort_unstable_by_key(|route| {
+            (route.median, route.attempts - route.successes, route.ip)
+        });
+        let order = verification_order(&tcp, &seeds, self.https_candidates);
+        let https_attempted = order.len();
+        let checks = stream::iter(order)
+            .map(|index| self.probe.verify(tcp[index]))
+            .buffer_unordered(self.concurrency.min(MAX_HTTPS_CONCURRENCY))
             .collect::<Vec<_>>()
             .await;
-        let mut eligible = Vec::with_capacity(reachable);
+        let mut eligible = Vec::with_capacity(https_attempted);
         let mut first_error = None;
         for result in checks {
             match result {
@@ -121,13 +163,15 @@ impl Scanner {
         }
         if eligible.is_empty() {
             return Err(first_error.context("missing HTTPS verification result")?).context(
-                format!("none of {reachable} TCP candidates verified the HTTPS target"),
+                format!(
+                    "none of {https_attempted} shortlisted TCP candidates verified the HTTPS target"
+                ),
             );
         }
         eligible.sort_unstable_by_key(|route| {
             (
                 route.ttfb,
-                Reverse(route.tcp.successes),
+                route.tcp.attempts - route.tcp.successes,
                 route.tcp.median,
                 route.tcp.ip,
             )
@@ -151,16 +195,23 @@ impl Scanner {
         };
         Ok(Screened {
             candidates,
+            ipv4_subnets,
             reachable,
+            tcp_scan_ms,
+            https_attempted,
             eligible,
             reference,
         })
     }
 
     pub async fn scan(&self, previous: Option<IpAddr>) -> Result<Report> {
+        let started = Instant::now();
         let Screened {
             candidates,
+            ipv4_subnets,
             reachable,
+            tcp_scan_ms,
+            https_attempted,
             eligible,
             reference,
         } = self.screen(previous).await?;
@@ -188,6 +239,7 @@ impl Scanner {
                 Decision::NoReference
             },
             pairs: Vec::new(),
+            comparisons: Vec::new(),
         };
         let selected = if reference.is_some() {
             self.confirm(&mut trials, &mut selection).await?
@@ -217,13 +269,17 @@ impl Scanner {
             measured_at_unix: SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs(),
             origin: self.origin().to_owned(),
             candidates,
+            ipv4_subnets,
             reachable,
+            tcp_scan_ms,
+            https_attempted,
             https_verified: eligible.len(),
             downloads_attempted,
             download_requests,
             tcp_attempts: self.attempts,
             download_bytes: self.download_bytes,
             download_window_ms: self.download_window_ms,
+            elapsed_ms: ms(started.elapsed()),
             best_ip: best.ip,
             selected_ip: selected.unwrap_or(best.ip),
             selection,
@@ -236,50 +292,65 @@ impl Scanner {
         trials: &mut [Trial<'_>],
         selection: &mut Selection,
     ) -> Result<Option<IpAddr>> {
-        let (control, alternatives) = trials.split_at_mut(1);
-        let control = &mut control[0];
-        let challenger = alternatives
-            .iter_mut()
-            .filter(|trial| !trial.transfers.is_empty())
-            .max_by(|left, right| {
-                left.transfers[0]
-                    .download_mbps()
-                    .total_cmp(&right.transfers[0].download_mbps())
-            });
-        let Some(challenger) = challenger else {
-            return Ok((!control.transfers.is_empty()).then(|| control.ip()));
-        };
-
-        selection.challenger_ip = Some(challenger.ip());
-        for round in 0..self.confirm_rounds {
-            let (reference_mbps, challenger_mbps) = if round % 2 == 0 {
-                let reference = control.run(&self.probe).await.ok();
-                (reference, challenger.run(&self.probe).await.ok())
-            } else {
-                let alternative = challenger.run(&self.probe).await.ok();
-                (control.run(&self.probe).await.ok(), alternative)
-            };
-            selection.pairs.push(Pair {
-                reference_mbps,
-                challenger_mbps,
-            });
+        let mut alternatives: Vec<_> = trials
+            .iter()
+            .enumerate()
+            .skip(1)
+            .filter_map(|(index, trial)| Some((index, trial.transfers.first()?.download_mbps())))
+            .collect();
+        alternatives.sort_unstable_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+        if alternatives.is_empty() {
+            return Ok((!trials[0].transfers.is_empty()).then(|| trials[0].ip()));
         }
-        let use_challenger = selection.confirm();
+        let order: Vec<_> = std::iter::once(0)
+            .chain(
+                alternatives
+                    .into_iter()
+                    .take(self.challengers)
+                    .map(|(index, _)| index),
+            )
+            .collect();
+        let mut pairs: Vec<_> = order
+            .iter()
+            .skip(1)
+            .map(|_| Vec::with_capacity(usize::from(self.confirm_rounds)))
+            .collect();
+        let mut speeds = vec![None; order.len()];
+        for round in 0..self.confirm_rounds {
+            for offset in 0..order.len() {
+                let slot = (usize::from(round) + offset) % order.len();
+                speeds[slot] = trials[order[slot]].run(&self.probe).await.ok();
+            }
+            for (&challenger_mbps, rounds) in speeds.iter().skip(1).zip(&mut pairs) {
+                rounds.push(Pair {
+                    reference_mbps: speeds[0],
+                    challenger_mbps,
+                });
+            }
+        }
+        let comparisons = order
+            .iter()
+            .skip(1)
+            .zip(pairs)
+            .map(|(&index, rounds)| {
+                Comparison::evaluate(trials[index].ip(), rounds, self.min_gain_percent)
+            })
+            .collect();
+        let challenger = selection.choose(comparisons);
         ensure!(
-            use_challenger || !control.transfers.is_empty(),
-            "neither route passed confirmation"
+            challenger.is_some() || !trials[0].transfers.is_empty(),
+            "no route passed confirmation"
         );
-        Ok(Some(if use_challenger {
-            challenger.ip()
-        } else {
-            control.ip()
-        }))
+        Ok(Some(challenger.unwrap_or_else(|| trials[0].ip())))
     }
 }
 
 struct Screened {
     candidates: usize,
+    ipv4_subnets: usize,
     reachable: usize,
+    tcp_scan_ms: f64,
+    https_attempted: usize,
     eligible: Vec<Eligible>,
     reference: Option<(usize, ReferenceSource)>,
 }
@@ -334,6 +405,7 @@ impl<'a> Trial<'a> {
             ip: self.ip(),
             tcp_latency_ms: ms(self.route.tcp.median),
             tcp_successes: self.route.tcp.successes,
+            tcp_attempts: self.route.tcp.attempts,
             https_latency_ms: ms(self.route.ttfb),
             colos,
             download_ms: median(

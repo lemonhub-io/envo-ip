@@ -21,7 +21,7 @@ def verify_reports(executable, output, hosts):
     os.setxattr(hosts, "user.envo-smoke", b"preserve")
     command = [
         executable, "watch", "--output", str(output), "--interval", "1s",
-        "--samples", "16", "--finalists", "6", "--download-bytes", "131072",
+        "--samples", "16", "--https-candidates", "8", "--finalists", "6", "--download-bytes", "131072",
         "--download-timeout-secs", "10", "--hosts-file", str(hosts),
         "--host", "EDGE.example.test.", "--host", "cdn.example.test",
     ]
@@ -41,12 +41,27 @@ def verify_reports(executable, output, hosts):
                     results = report["results"]
                     assert report["measured_at_unix"] > previous_time
                     assert report["candidates"] == 16
+                    assert 14 <= report["ipv4_subnets"] <= 16
+                    assert report["tcp_attempts"] == 1
                     assert 0 < len(results) <= report["downloads_attempted"] <= 6
-                    assert report["downloads_attempted"] <= report["https_verified"] <= report["reachable"]
+                    assert report["downloads_attempted"] <= report["https_verified"] <= report["https_attempted"] <= 8
+                    assert report["https_attempted"] <= report["reachable"]
                     assert report["best_ip"] == results[0]["ip"]
                     selection = report["selection"]
                     selected_ip = report["selected_ip"]
-                    assert selected_ip in {result["ip"] for result in results}
+                    result_ips = {result["ip"] for result in results}
+                    assert selected_ip in result_ips
+                    comparisons = selection["comparisons"]
+                    if selection["reference_ip"]:
+                        assert len(comparisons) == min(3, len(result_ips - {selection["reference_ip"]}))
+                    if comparisons:
+                        assert len({row["challenger_ip"] for row in comparisons}) == len(comparisons)
+                        assert all(len(row["pairs"]) == 3 for row in comparisons)
+                        assert all(
+                            [pair["reference_mbps"] for pair in row["pairs"]]
+                            == [pair["reference_mbps"] for pair in comparisons[0]["pairs"]]
+                            for row in comparisons
+                        )
                     if selection["decision"] in {"retain_reference", "reference_only"}:
                         assert selected_ip == selection["reference_ip"]
                     if selection["decision"] == "confirmed_gain":
