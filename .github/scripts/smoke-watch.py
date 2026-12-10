@@ -21,7 +21,7 @@ def verify_reports(executable, output, hosts):
     os.setxattr(hosts, "user.envo-smoke", b"preserve")
     command = [
         executable, "watch", "--output", str(output), "--interval", "1s",
-        "--samples", "16", "--https-candidates", "8", "--finalists", "6", "--download-bytes", "131072",
+        "--samples", "16", "--warm-samples", "8", "--https-candidates", "8", "--finalists", "6", "--download-bytes", "131072",
         "--download-timeout-secs", "10", "--hosts-file", str(hosts),
         "--host", "EDGE.example.test.", "--host", "cdn.example.test",
     ]
@@ -31,7 +31,7 @@ def verify_reports(executable, output, hosts):
                 selector.register(watcher.stderr, EVENT_READ)
                 deadline = monotonic() + 150
                 previous_time = 0
-                for _ in range(2):
+                for index in range(2):
                     if not selector.select(max(0, deadline - monotonic())):
                         raise RuntimeError("Timed out waiting for a scheduled report")
                     line = watcher.stderr.readline().strip()
@@ -40,8 +40,19 @@ def verify_reports(executable, output, hosts):
                     report = json.loads(output.read_text())
                     results = report["results"]
                     assert report["measured_at_unix"] > previous_time
-                    assert report["candidates"] == 16
-                    assert 14 <= report["ipv4_subnets"] <= 16
+                    screening = report["screening"]
+                    if index == 0:
+                        assert report["candidates"] == 16
+                        assert 14 <= report["ipv4_subnets"] <= 16
+                        assert screening["mode"] == "discovery"
+                    else:
+                        assert report["candidates"] == 8
+                        assert screening["mode"] == "history"
+                        assert screening["prioritized"] > 0 and screening["explored"] > 0
+                        assert screening["skipped"] > 0
+                    history = json.loads(output.with_name(output.name + ".routes.json").read_text())
+                    assert history["origin"] == report["origin"]
+                    assert len(history["subnets"]) >= report["ipv4_subnets"]
                     assert report["tcp_attempts"] == 1
                     assert 0 < len(results) <= report["downloads_attempted"] <= 6
                     assert report["downloads_attempted"] <= report["https_verified"] <= report["https_attempted"] <= 8
@@ -79,6 +90,7 @@ def verify_reports(executable, output, hosts):
                     assert os.getxattr(hosts, "user.envo-smoke") == b"preserve"
                     previous_time = report["measured_at_unix"]
                     print(line, flush=True)
+                    print(f"{screening['mode']} {report['candidates']} candidates", flush=True)
         finally:
             if watcher.poll() is None:
                 watcher.terminate()

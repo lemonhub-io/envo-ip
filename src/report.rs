@@ -18,6 +18,7 @@ pub struct Report {
     pub origin: String,
     pub candidates: usize,
     pub ipv4_subnets: usize,
+    pub screening: Screening,
     pub reachable: usize,
     pub tcp_scan_ms: f64,
     pub https_attempted: usize,
@@ -32,6 +33,15 @@ pub struct Report {
     pub selected_ip: IpAddr,
     pub selection: Selection,
     pub results: Vec<RankedIp>,
+}
+
+#[derive(Serialize)]
+pub struct Screening {
+    pub mode: &'static str,
+    pub available_subnets: usize,
+    pub prioritized: usize,
+    pub explored: usize,
+    pub skipped: usize,
 }
 
 #[derive(Serialize)]
@@ -80,16 +90,20 @@ impl Report {
     }
 
     pub fn save(&self, path: &Path) -> Result<()> {
-        let parent = path
-            .parent()
-            .filter(|parent| !parent.as_os_str().is_empty())
-            .unwrap_or_else(|| Path::new("."));
-        let mut file = NamedTempFile::new_in(parent)
-            .with_context(|| format!("creating a temporary report in {}", parent.display()))?;
-        self.write(file.as_file_mut())?;
-        file.as_file().sync_all()?;
-        file.persist(path)
-            .with_context(|| format!("publishing report to {}", path.display()))?;
-        Ok(())
+        save_snapshot(path, |file| self.write(file))
     }
+}
+
+pub fn save_snapshot(path: &Path, write: impl FnOnce(&mut File) -> Result<()>) -> Result<()> {
+    let parent = path
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let mut file = NamedTempFile::new_in(parent)
+        .with_context(|| format!("creating a temporary file in {}", parent.display()))?;
+    write(file.as_file_mut())?;
+    file.as_file().sync_all()?;
+    file.persist(path)
+        .with_context(|| format!("publishing {}", path.display()))?;
+    Ok(())
 }

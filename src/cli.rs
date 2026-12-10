@@ -69,6 +69,15 @@ pub struct ScanOptions {
     /// Limit samples for the selected address families
     #[arg(long, value_parser = value_parser!(u16).range(1..=16384))]
     pub samples: Option<u16>,
+    /// Store measured subnet history in this file
+    #[arg(long, value_name = "PATH")]
+    pub history: Option<PathBuf>,
+    /// Maximum number of candidates after history has been collected
+    #[arg(long, default_value_t = 1024, value_parser = value_parser!(u16).range(1..=16384))]
+    pub warm_samples: u16,
+    /// Refresh broad coverage even when history is available
+    #[arg(long)]
+    pub full_scan: bool,
     /// Maximum number of simultaneous TCP probes
     #[arg(long, default_value_t = 256, value_parser = value_parser!(u16).range(1..=256))]
     pub concurrency: u16,

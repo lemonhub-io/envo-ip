@@ -14,6 +14,14 @@ Read `.selected_ip` for the route Envo applies, `.best_ip` for the top measured 
 
 The Linux x86-64 executable is also available in the `envo-linux-x86_64` artifact from successful workflow runs. [Linux build workflow](https://github.com/lemonhub-io/envo/actions/workflows/linux.yml)
 
+## Use learned routing history
+
+For public IPv4 discovery, `watch` and `scan --output envo.json` reuse `envo.json.routes.json`. The first run surveys the public ranges. Later runs use up to 1,024 candidates by default and set aside a quarter of the unreserved budget for the oldest or unseen subnets. Reference routes keep their slots. `--warm-samples` sets the later-run budget and `--full-scan` refreshes broad coverage.
+
+The history stores observed Cloudflare data centers from HTTPS responses, recent TCP and HTTPS outcomes, and smoothed latency by `/24`. Lower measured latency and stable responses take priority. History older than 24 hours loses priority, and a narrowed screen with no verified route falls back to broad discovery. The ranking report records the mode and the number of prioritized, explored, and skipped candidates in `.screening`.
+
+Keep separate history files for different network exits or ISPs. Use `--history PATH` when you want to reuse the same history across manual scans without an output file or choose a path for a specific exit. The cache is scoped to the HTTPS origin and currently applies to public IPv4 discovery.
+
 ## Automatically update hosts
 
 Pass `--host` to `watch` or `scan` for each Cloudflare hostname to map to the selected IP. For a particular service, use its HTTPS download resource as `--url` so Envo tests the same hostname it maps.
@@ -31,7 +39,7 @@ Stop the watcher before clearing a mapping it manages. Run `sudo envo clear-host
 
 ## Measurement
 
-- Envo refreshes the Cloudflare IP list and visits each IPv4 `/24` with one randomly chosen address per scan. Known reference addresses can take the place of a random address in their subnet. Use `--samples` for a smaller run. IPv6 discovery and custom `--ranges` files keep a default budget of 128 sampled addresses. Dual-stack discovery adds IPv6 to the IPv4 coverage. [Cloudflare IP API](https://developers.cloudflare.com/api/ips/methods/list/)
+- Envo refreshes the Cloudflare IP list. Broad discovery visits each IPv4 `/24` with one randomly chosen address. Known reference addresses can take the place of a random address in their subnet. Use `--samples` for a smaller run. IPv6 discovery and custom `--ranges` files keep a default budget of 128 sampled addresses. Dual-stack discovery adds IPv6 to the IPv4 coverage. [Cloudflare IP API](https://developers.cloudflare.com/api/ips/methods/list/)
 - TCP screening defaults to 256 concurrent probes and one connection attempt per candidate. Known references get at least three attempts so a single timeout cannot discard the comparison route. The fastest routes from a mix of IPv4 `/16` or IPv6 `/32` networks advance to HTTPS verification, capped at 64 candidates and 24 concurrent requests by default. The download shortlist favors diverse Cloudflare data centers and subnets within those verified routes. [CloudflareSpeedTest HTTP screening](https://github.com/XIU2/CloudflareSpeedTest#httping)
 - Downloads run one at a time. Each measurement stops at the payload cap, body window, or request deadline. Window-limited measurements need at least 32 KiB, or the payload cap if it is smaller. The report separates time to response headers, effective request-to-body speed, and body speed when the body timing is long enough to measure. Use `--download-window-ms 0` to require the full payload. [Cloudflare Speed Test methodology](https://github.com/cloudflare/speedtest/blob/main/README.md#measurement-config)
 - Envo uses `--baseline`, the previous selected IP, or an eligible IP from the system resolver as the reference, in that order. The fastest three finalists join three confirmation rounds with rotating test order. Each round measures the reference once and pairs that sample with each challenger. The default requires at least two matched pairs, comparable download reliability, and a median gain of at least 10% to replace a working reference. A challenger with a majority of valid downloads may also replace a reference that fails most retests. Use `--challengers`, `--confirm-rounds`, and `--min-gain-percent` to adjust the policy.
@@ -49,4 +57,4 @@ python3 scripts/compare.py --envo ./envo --previous 192.0.2.1 > comparison.json
 
 The retest rotates the candidate order and uses the same hostname, payload, and timeout for each address. The JSON includes per-round measurements, completion counts, and median speed and TCP latency for successful downloads. Candidates with more complete downloads rank first, followed by median speed. The baseline is the best-ranked address from the local resolver.
 
-The `ranges` and `sample` modules discover candidates, `probe` measures connections and downloads, `selection` owns shortlist diversity and the switching policy, and `scan` runs those stages. `report` publishes the results and `hosts` applies mappings. The CLI owns scheduling and shutdown.
+The `ranges` and `sample` modules discover candidates, `history` prioritizes subnets between scans, `probe` measures connections and downloads, `selection` owns shortlist diversity and the switching policy, and `scan` runs those stages. `report` publishes the results and `hosts` applies mappings. The CLI owns scheduling and shutdown.

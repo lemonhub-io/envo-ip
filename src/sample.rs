@@ -12,18 +12,22 @@ pub fn default_count(ranges: &[IpNet], stratify_ipv4: bool) -> usize {
     if !stratify_ipv4 {
         return DEFAULT_IPV6_SAMPLES;
     }
-    let ipv4 = ranges
+    ipv4_subnet_count(ranges)
+        + if ranges.iter().any(|range| matches!(range, IpNet::V6(_))) {
+            DEFAULT_IPV6_SAMPLES
+        } else {
+            0
+        }
+}
+
+pub fn ipv4_subnet_count(ranges: &[IpNet]) -> usize {
+    ranges
         .iter()
         .map(|range| match range {
             IpNet::V4(net) => 1usize << 24u8.saturating_sub(net.prefix_len()),
             IpNet::V6(_) => 0,
         })
-        .sum::<usize>();
-    ipv4 + if ranges.iter().any(|range| matches!(range, IpNet::V6(_))) {
-        DEFAULT_IPV6_SAMPLES
-    } else {
-        0
-    }
+        .sum()
 }
 
 pub fn ipv4_subnet(ip: IpAddr) -> Option<u32> {
