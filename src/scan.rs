@@ -152,8 +152,9 @@ impl Scanner {
         };
         let cold = &pool[..pool.len().min(samples)];
         let (warm_ips, mut screening) = if warm && let Some(history) = history.as_ref() {
-            let (ips, screening) =
+            let (ips, mut screening) =
                 history.prioritize(&pool, seeds.len(), self.warm_samples, now, includes);
+            screening.skipped = cold.len().saturating_sub(ips.len());
             (Some(ips), screening)
         } else {
             (

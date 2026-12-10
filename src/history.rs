@@ -211,7 +211,8 @@ impl History {
             .filter_map(|(colo, mut costs)| Some((colo, crate::selection::median(&mut costs)?)))
             .collect();
 
-        let budget = budget.min(ips.len()).max(seeds);
+        let budget = budget.min(ips.len());
+        let seeds = seeds.min(budget);
         let mut ranks = Vec::new();
         for (index, &ip) in ips.iter().enumerate().skip(seeds) {
             let Some(subnet) = ipv4_subnet(ip).and_then(|key| self.state.subnets.get(&key)) else {
