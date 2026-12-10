@@ -281,7 +281,7 @@ pub struct Meta {
     pub packages: Vec<IpNet>,
     pub pages: Vec<IpNet>,
     pub ssh_keys: Vec<String>,
-    pub domains: BTreeMap<String, Vec<String>>,
+    pub domains: BTreeMap<String, serde_json::Value>,
 }
 
 impl Meta {
@@ -339,7 +339,12 @@ fn classify(domain: &str, meta: &Meta) -> Option<(Service, Source)> {
     let listed = |group: &str| {
         meta.domains
             .get(group)
-            .is_some_and(|list| list.iter().any(|entry| entry == domain))
+            .and_then(|value| {
+                value
+                    .as_array()
+                    .or_else(|| value.get("full_domains")?.as_array())
+            })
+            .is_some_and(|list| list.iter().any(|entry| entry.as_str() == Some(domain)))
     };
     Some(if suffix(".github.io") {
         (Service::Pages, Source::Pages)
@@ -348,6 +353,7 @@ fn classify(domain: &str, meta: &Meta) -> Option<(Service, Source)> {
     } else if suffix(".actions.githubusercontent.com")
         || suffix(".githubapp.com")
         || listed("actions")
+        || listed("actions_inbound")
     {
         (Service::Actions, Source::Dns)
     } else if suffix(".github.dev") || listed("codespaces") {

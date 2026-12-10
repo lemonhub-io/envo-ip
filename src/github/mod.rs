@@ -74,6 +74,9 @@ pub struct Options {
     /// Address families to measure
     #[arg(long, value_enum, default_value = "ipv4")]
     family: Family,
+    /// Disable Cloudflare DNS over HTTPS recovery when initial candidates fail
+    #[arg(long)]
+    no_doh: bool,
     /// Maximum candidate IPs per domain
     #[arg(long, default_value_t = 24, value_parser = value_parser!(u16).range(2..=256))]
     candidates: u16,
@@ -240,6 +243,7 @@ struct Route {
     candidates: usize,
     verified: usize,
     dns_ips: Vec<IpAddr>,
+    doh_ips: Vec<IpAddr>,
     reference_ip: Option<IpAddr>,
     selected_ip: Option<IpAddr>,
     selected_ms: Option<f64>,
@@ -443,9 +447,10 @@ async fn rank(
         domain: work.target.domain.clone(),
         service: work.target.service,
         metric: "response_headers",
-        candidates: work.candidates.len(),
+        candidates: 0,
         verified: 0,
         dns_ips: work.dns,
+        doh_ips: Vec::new(),
         reference_ip: None,
         selected_ip: None,
         selected_ms: None,
@@ -482,21 +487,49 @@ async fn rank(
     }
     let target = &work.target;
     let url = url.as_ref();
-    let verified = stream::iter(work.candidates)
-        .map(|ip| async move { (ip, prober.measure(target, url, ip, false).await) })
-        .buffer_unordered(8)
-        .collect::<Vec<_>>()
-        .await;
-    let mut passed = Vec::new();
-    for (ip, response) in verified {
-        match response {
-            Ok(sample) => passed.push((ip, sample)),
-            Err(error) => {
-                route
-                    .first_error
-                    .get_or_insert_with(|| format!("{ip}: {error:#}"));
+    let limit = usize::from(options.candidates);
+    let reserve = if options.no_doh {
+        0
+    } else {
+        (limit / 4).clamp(1, 4)
+    };
+    work.candidates.truncate(limit - reserve);
+    route.candidates = work.candidates.len();
+    let mut passed = screen(
+        prober,
+        target,
+        url,
+        &work.candidates,
+        &mut route.first_error,
+    )
+    .await;
+    if passed.is_empty() && !options.no_doh {
+        let v4 = async {
+            if matches!(options.family, Family::Ipv6) {
+                Ok(Vec::new())
+            } else {
+                probe::resolve_https(&target.domain, 1).await
             }
-        }
+        };
+        let v6 = async {
+            if matches!(options.family, Family::Ipv4) {
+                Ok(Vec::new())
+            } else {
+                probe::resolve_https(&target.domain, 28).await
+            }
+        };
+        let (v4, v6) = tokio::join!(v4, v6);
+        route.doh_ips = unique(
+            v4.unwrap_or_default()
+                .into_iter()
+                .chain(v6.unwrap_or_default())
+                .filter(|ip| usable(*ip, options.family) && !work.candidates.contains(ip)),
+        )
+        .into_iter()
+        .take(reserve)
+        .collect();
+        route.candidates += route.doh_ips.len();
+        passed = screen(prober, target, url, &route.doh_ips, &mut route.first_error).await;
     }
     passed.sort_unstable_by(|a, b| {
         a.1.elapsed_ms
@@ -622,7 +655,12 @@ async fn rank(
         (None, None) => {}
     }
     if let Some(ip) = route.selected_ip {
-        route.hosts_eligible = !protect_unsigned_release
+        let changed = matches!(
+            route.decision,
+            "confirmed_gain" | "reference_unreliable" | "verified_fallback"
+        ) || !route.dns_ips.contains(&ip);
+        route.hosts_eligible = changed
+            && !protect_unsigned_release
             && (target.probe != ProbeKind::Reachability || route.reference_ip.is_some());
         if target.domain == "github.com" {
             if let Err(error) = prober.verify_web(ip).await {
@@ -658,6 +696,30 @@ async fn rank(
         }
     }
     route
+}
+
+async fn screen(
+    prober: &Prober,
+    target: &Target,
+    url: Option<&Url>,
+    ips: &[IpAddr],
+    first_error: &mut Option<String>,
+) -> Vec<(IpAddr, Sample)> {
+    let results = stream::iter(ips.iter().copied())
+        .map(|ip| async move { (ip, prober.measure(target, url, ip, false).await) })
+        .buffer_unordered(8)
+        .collect::<Vec<_>>()
+        .await;
+    let mut passed = Vec::new();
+    for (ip, result) in results {
+        match result {
+            Ok(sample) => passed.push((ip, sample)),
+            Err(error) => {
+                first_error.get_or_insert_with(|| format!("{ip}: {error:#}"));
+            }
+        }
+    }
+    passed
 }
 
 fn comparable(kind: ProbeKind, got: Option<u16>, expected: Option<u16>) -> bool {

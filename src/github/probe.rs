@@ -7,7 +7,7 @@ use std::{
 
 use anyhow::{Context, Result, ensure};
 use reqwest::{Client, StatusCode, Url, header, redirect, retry};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tempfile::NamedTempFile;
 use tokio::{
     net::lookup_host,
@@ -23,6 +23,7 @@ const RELEASE_URL: &str =
     "https://github.com/cli/cli/releases/download/v2.78.0/gh_2.78.0_linux_amd64.tar.gz";
 pub const DOWNLOAD_BYTES: usize = 128 * 1024;
 const MAX_META_BYTES: usize = 8 * 1024 * 1024;
+const DNS_URL: &str = "https://cloudflare-dns.com/dns-query";
 
 #[derive(Clone, Copy, Serialize)]
 pub struct Sample {
@@ -311,6 +312,58 @@ pub async fn resolve(domain: &str) -> Vec<IpAddr> {
         Ok(Ok(iter)) => iter.map(|addr| addr.ip()).collect(),
         _ => Vec::new(),
     }
+}
+
+#[derive(Deserialize)]
+struct DnsAnswer {
+    #[serde(rename = "type")]
+    kind: u16,
+    data: String,
+}
+
+#[derive(Deserialize)]
+struct DnsResponse {
+    #[serde(rename = "Status")]
+    status: u16,
+    #[serde(rename = "Answer", default)]
+    answers: Vec<DnsAnswer>,
+}
+
+pub async fn resolve_https(domain: &str, kind: u16) -> Result<Vec<IpAddr>> {
+    timeout(Duration::from_secs(4), async {
+        let mut url = Url::parse(DNS_URL)?;
+        url.query_pairs_mut()
+            .append_pair("name", domain)
+            .append_pair("type", &kind.to_string());
+        let mut response = client(None)?
+            .get(url)
+            .header(header::ACCEPT, "application/dns-json")
+            .send()
+            .await?
+            .error_for_status()?;
+        let mut bytes = Vec::new();
+        while let Some(chunk) = response.chunk().await? {
+            ensure!(
+                bytes.len() + chunk.len() <= 64 * 1024,
+                "DNS response too large"
+            );
+            bytes.extend_from_slice(&chunk);
+        }
+        let response: DnsResponse = serde_json::from_slice(&bytes)?;
+        ensure!(
+            response.status == 0,
+            "DNS response status {}",
+            response.status
+        );
+        Ok(response
+            .answers
+            .into_iter()
+            .filter(|answer| answer.kind == kind)
+            .filter_map(|answer| answer.data.parse().ok())
+            .collect())
+    })
+    .await
+    .context("DNS over HTTPS timed out")?
 }
 
 fn client(pinned: Option<(&str, SocketAddr)>) -> Result<Client> {
