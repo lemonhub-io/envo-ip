@@ -1,6 +1,6 @@
 # Envo
 
-Envo measures Cloudflare edge IPs from the network where it runs and confirms whether a candidate is worth switching to.
+Envo measures Cloudflare and GitHub service IPs from the network where it runs and confirms whether a candidate is worth switching to.
 
 ```sh
 cargo install --locked --path .
@@ -13,6 +13,23 @@ Rust 1.90 or later is required to build from source. `scan` prints JSON to stdou
 Read `.selected_ip` for the route Envo applies, `.best_ip` for the top measured download rate, and `.selection.comparisons` for every challenger and its paired results. `ipv4_subnets`, `tcp_scan_ms`, and `elapsed_ms` record discovery coverage and timing. `measured_at_unix` is the last successful measurement time in Unix seconds.
 
 The Linux x86-64 executable is also available in the `envo-linux-x86_64` artifact from successful workflow runs. [Linux build workflow](https://github.com/lemonhub-io/envo/actions/workflows/linux.yml)
+
+## Optimize GitHub routes
+
+```sh
+envo github scan --output envo-github.json
+sudo envo github watch --interval 30m --apply-hosts
+envo github scan --service releases --service packages
+envo github scan --domain owner.github.io --family dual
+```
+
+The default catalog covers web, API, Git over HTTPS, SSH, Raw, Gist, static assets, archives, Release downloads, LFS, Packages, Actions, Pages, Codespaces, and Copilot. Each hostname gets an independent comparison and selected IP. Add a concrete project, registry, or Actions hostname with `--domain`. Addresses for wildcard entries depend on the project or deployment, so select the exact hostname you use. Repeat `--seed HOSTNAME=IP` to include manually chosen candidates.
+
+Candidates come from the local resolver, the previous selection, and the relevant public service ranges from GitHub Meta. GitHub does not publish an exhaustive list for all services. A failed Meta request leaves DNS-based HTTPS probes available. SSH verification uses OpenSSH and the Ed25519 host key from GitHub Meta, without logging in. Before applying an alternate `github.com` route, Envo checks web compatibility and preserves a working SSH port 22 route. [GitHub Meta API](https://docs.github.com/en/rest/meta/meta#get-github-meta-information) · [GitHub service domains](https://docs.github.com/en/actions/reference/runners/self-hosted-runners#communication) · [GitHub SSH on port 443](https://docs.github.com/en/authentication/troubleshooting-ssh/using-ssh-over-the-https-port)
+
+Envo measures time to HTTPS response headers or SSH host-key verification. Raw, archives, and Release assets use a fixed 128 KiB download sample. For Release assets, it obtains a fresh public download URL without saving its signature. Authenticated or deployment-specific endpoints can be compared using their normal HTTPS response status. If Envo lacks a comparable or verified route, it leaves the existing hosts entry in place.
+
+Hosts updates require `--apply-hosts` and use one atomic edit for the eligible domains. Use `--hosts-file PATH` to write an alternate file. `envo github clear-hosts` removes the built-in GitHub hostnames from Envo's managed block. Use `envo github clear-hosts --domain HOSTNAME` for a specific hostname.
 
 ## Use learned routing history
 

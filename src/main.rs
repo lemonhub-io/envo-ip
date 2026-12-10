@@ -1,4 +1,5 @@
 mod cli;
+mod github;
 mod history;
 mod hosts;
 mod probe;
@@ -40,6 +41,7 @@ async fn main() -> ExitCode {
 
 async fn run(cli: Cli) -> Result<()> {
     match cli.command {
+        Command::Github { command } => github::run(command).await,
         Command::Scan {
             mut options,
             mapping,
@@ -165,7 +167,7 @@ async fn watch(
     }
 }
 
-async fn shutdown() -> io::Result<()> {
+pub async fn shutdown() -> io::Result<()> {
     #[cfg(unix)]
     {
         use tokio::signal::unix::{SignalKind, signal};

@@ -11,6 +11,11 @@ pub struct Cli {
 
 #[derive(Subcommand)]
 pub enum Command {
+    /// Discover and optimize GitHub service routes
+    Github {
+        #[command(subcommand)]
+        command: crate::github::Command,
+    },
     /// Run one scan and print the ranking as JSON
     Scan {
         #[command(flatten)]
@@ -126,7 +131,7 @@ pub enum Family {
     Dual,
 }
 
-fn interval(raw: &str) -> Result<Duration, String> {
+pub fn interval(raw: &str) -> Result<Duration, String> {
     let duration = humantime::parse_duration(raw).map_err(|error| error.to_string())?;
     if duration < Duration::from_secs(1) {
         return Err("interval must be at least 1s".into());

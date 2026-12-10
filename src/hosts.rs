@@ -77,7 +77,7 @@ impl HostsFile {
         Ok(Self { path })
     }
 
-    fn check_output(&self, output: Option<&Path>) -> Result<()> {
+    pub fn check_output(&self, output: Option<&Path>) -> Result<()> {
         let resolved = output.and_then(|path| {
             fs::canonicalize(path).ok().or_else(|| {
                 let parent = path
@@ -97,8 +97,15 @@ impl HostsFile {
     }
 
     fn apply(&self, names: &[String], ip: IpAddr) -> Result<()> {
+        self.apply_mappings(&names.iter().map(|name| (name.clone(), ip)).collect())
+    }
+
+    pub fn apply_mappings(&self, entries: &BTreeMap<String, IpAddr>) -> Result<()> {
+        if entries.is_empty() {
+            return Ok(());
+        }
         self.edit(|document| {
-            for name in names {
+            for (name, &ip) in entries {
                 ensure!(
                     !has_mapping(&document.unmanaged, name.as_bytes()),
                     "hostname {name} already has a mapping outside the Envo block"
