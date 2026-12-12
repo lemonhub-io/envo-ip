@@ -1,6 +1,6 @@
 [package]
 name = "envo"
-version = "0.5.2"
+version = "0.5.3"
 edition = "2024"
 rust-version = "1.90"
 description = "Envo IP ranks Cloudflare and GitHub service IPs from the local network"

@@ -10,14 +10,14 @@ namespace Envo;
 
 internal sealed class Engine
 {
-    private readonly string executable = Path.Combine(AppContext.BaseDirectory, "engine", "envo.exe");
     private const string Prefix = "envo-progress:";
+    private const string EngineResource = "Envo.engine.exe";
+    private string? executable;
 
     public async Task<string> RunAsync(
         IEnumerable<string> args, CancellationToken cancellation, IProgress<string>? progress = null)
     {
-        if (!File.Exists(executable))
-            throw new LocalizedError("MissingEngine");
+        var executable = ResolveExecutable();
         using var process = new Process
         {
             StartInfo = new ProcessStartInfo(executable)
@@ -52,6 +52,25 @@ internal sealed class Engine
         if (process.ExitCode != 0)
             throw new EngineFailure(process.ExitCode, errors.Result.Trim());
         return output.Result;
+
+        string ResolveExecutable()
+        {
+            if (this.executable is not null && File.Exists(this.executable)) return this.executable;
+            byte[]? embedded = EmbeddedEngine();
+            foreach (var root in InstallRoots())
+            {
+                var path = Path.Combine(root, "engine", "envo.exe");
+                if (embedded is null)
+                {
+                    if (File.Exists(path)) return this.executable = path;
+                    continue;
+                }
+                if (File.Exists(path) && new FileInfo(path).Length == embedded.Length)
+                    return this.executable = path;
+                if (TryWriteEngine(path, embedded)) return this.executable = path;
+            }
+            throw new LocalizedError("MissingEngine");
+        }
 
         async Task<string> ReadErrorsAsync()
         {
@@ -106,6 +125,51 @@ internal sealed class Engine
                 host == ScanSettings.Hostname(host) && IPAddress.TryParse(address, out _));
         return args is ["clear-hosts", .. var names] && names.Length % 2 == 0 &&
             names.Chunk(2).All(pair => pair[0] == "--host" && pair[1] == ScanSettings.Hostname(pair[1]));
+    }
+
+    private static IEnumerable<string> InstallRoots()
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var root in new[] { ProcessDirectory(), AppContext.BaseDirectory, DataDirectory() })
+        {
+            if (string.IsNullOrWhiteSpace(root)) continue;
+            var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+            if (seen.Add(full)) yield return full;
+        }
+    }
+
+    private static string? ProcessDirectory() =>
+        Path.GetDirectoryName(Environment.ProcessPath);
+
+    private static string DataDirectory() =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Envo");
+
+    private static byte[]? EmbeddedEngine()
+    {
+        using var resource = typeof(Engine).Assembly.GetManifestResourceStream(EngineResource);
+        if (resource is null) return null;
+        var bytes = new byte[resource.Length];
+        resource.ReadExactly(bytes);
+        return bytes;
+    }
+
+    private static bool TryWriteEngine(string path, byte[] bytes)
+    {
+        var directory = Path.GetDirectoryName(path);
+        if (string.IsNullOrEmpty(directory)) return false;
+        var temporary = path + ".new";
+        try
+        {
+            Directory.CreateDirectory(directory);
+            File.WriteAllBytes(temporary, bytes);
+            File.Move(temporary, path, overwrite: true);
+            return true;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            try { if (File.Exists(temporary)) File.Delete(temporary); } catch (IOException) { }
+            return false;
+        }
     }
 
     public static bool IsAdministrator

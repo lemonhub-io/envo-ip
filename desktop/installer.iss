@@ -1,5 +1,5 @@
 ﻿#ifndef AppVersion
-  #define AppVersion "0.5.2"
+  #define AppVersion "0.5.3"
 #endif
 #ifndef Package
   #error Package is required
@@ -40,7 +40,8 @@ english.LaunchEnvo=Launch Envo IP
 chinesesimplified.LaunchEnvo=启动 Envo IP
 
 [Files]
-Source: "{#Package}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#Package}\engine\envo.exe"; DestDir: "{app}\engine"; Flags: ignoreversion
+Source: "{#Package}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "engine\*"
 
 [Registry]
 Root: HKCU; Subkey: "Software\Envo"; ValueType: string; ValueName: "InstallerLanguage"; ValueData: "{language}"; Flags: uninsdeletevalue uninsdeletekeyifempty

@@ -7,7 +7,8 @@
     <Nullable>enable</Nullable>
     <ApplicationIcon>Assets/Envo.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.5.2</Version>
+    <Version>0.5.3</Version>
+    <EngineFile>$(MSBuildProjectDirectory)\..\target\x86_64-pc-windows-msvc\release\envo.exe</EngineFile>
     <AssemblyTitle>Envo IP</AssemblyTitle>
     <Product>Envo IP</Product>
     <NeutralLanguage>en</NeutralLanguage>
@@ -15,5 +16,6 @@
   <ItemGroup>
     <Resource Include="Assets/Envo.ico"/>
     <Resource Include="Assets/Envo.png"/>
+    <EmbeddedResource Include="$(EngineFile)" LogicalName="Envo.engine.exe" Condition="Exists('$(EngineFile)')"/>
   </ItemGroup>
 </Project>
