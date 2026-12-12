@@ -46,7 +46,7 @@ Source: "{#Package}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs cr
 Root: HKCU; Subkey: "Software\Envo"; ValueType: string; ValueName: "InstallerLanguage"; ValueData: "{language}"; Flags: uninsdeletevalue uninsdeletekeyifempty
 
 [InstallDelete]
-Type: files; Name: "{userprograms}\Envo.lnk"; Check: IsPreviousEnvoShortcut
+Type: files; Name: "{userprograms}\Envo.lnk"; Check: IsUpgradeInPlace
 
 [Icons]
 Name: "{userprograms}\Envo IP"; Filename: "{app}\Envo.exe"
@@ -55,22 +55,15 @@ Name: "{userprograms}\Envo IP"; Filename: "{app}\Envo.exe"
 Filename: "{app}\Envo.exe"; Description: "{cm:LaunchEnvo}"; Flags: nowait postinstall skipifsilent
 
 [Code]
-function IsPreviousEnvoShortcut: Boolean;
+function IsUpgradeInPlace: Boolean;
+const
+  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Envo.NetworkOptimizer_is1';
 var
-  Shell, Shortcut: Variant;
-  Path: String;
+  PreviousDirectory: String;
 begin
-  Result := False;
-  Path := ExpandConstant('{userprograms}\Envo.lnk');
-  if not FileExists(Path) then
-    Exit;
-  try
-    Shell := CreateOleObject('WScript.Shell');
-    Shortcut := Shell.CreateShortcut(Path);
-    Result := CompareText(Shortcut.TargetPath, ExpandConstant('{app}\Envo.exe')) = 0;
-  except
-    Log('Could not inspect the previous Envo Start menu shortcut');
-  end;
+  Result :=
+    RegQueryStringValue(HKCU, UninstallKey, 'Inno Setup: App Path', PreviousDirectory) and
+    PathSame(PreviousDirectory, ExpandConstant('{app}'));
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);

@@ -69,15 +69,19 @@ jobs:
           $previous = Start-Process $legacy -ArgumentList ($silent + ('/DIR="{0}"' -f $install)) -Wait -PassThru
           if ($previous.ExitCode) { throw "Envo 0.5.1 installer exited with $($previous.ExitCode)" }
 
-          $setup = Start-Process "$dist\Envo-IP-Setup-win-x64.exe" -ArgumentList $silent -Wait -PassThru
+          $setupLog = Join-Path $env:RUNNER_TEMP 'Envo-IP-upgrade.log'
+          $setup = Start-Process "$dist\Envo-IP-Setup-win-x64.exe" -ArgumentList ($silent + ('/LOG="{0}"' -f $setupLog)) -Wait -PassThru
           if ($setup.ExitCode) { throw "Installer exited with $($setup.ExitCode)" }
           if ((Get-Item "$install\Envo.exe").VersionInfo.ProductName -ne 'Envo IP') {
             throw 'The new installer did not update the previous installation'
           }
           $programs = [Environment]::GetFolderPath('Programs')
           $shortcut = Join-Path $programs 'Envo IP.lnk'
-          if (!(Test-Path $shortcut) -or (Test-Path (Join-Path $programs 'Envo.lnk'))) {
-            throw 'The Start menu shortcut was not renamed'
+          $newShortcut = Test-Path $shortcut
+          $oldShortcut = Test-Path (Join-Path $programs 'Envo.lnk')
+          if (!$newShortcut -or $oldShortcut) {
+            Get-Content $setupLog | Select-String -Pattern 'Envo.*\.lnk|Creating the icon|Deleting the file'
+            throw "Start menu at $programs did not migrate Envo.lnk ($oldShortcut) to Envo IP.lnk ($newShortcut)"
           }
           '{"interval_minutes":47}' | Set-Content "$evidence\settings.json"
           $client = Start-Process "$install\Envo.exe" -ArgumentList ('--self-check "{0}"' -f $evidence.FullName) -PassThru
