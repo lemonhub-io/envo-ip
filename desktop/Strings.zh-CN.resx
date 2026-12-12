@@ -1,0 +1,690 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data xml:space="preserve" name="Minimize">
+    <value>最小化</value>
+  </data>
+  <data xml:space="preserve" name="Maximize">
+    <value>最大化或还原</value>
+  </data>
+  <data xml:space="preserve" name="Close">
+    <value>关闭</value>
+  </data>
+  <data xml:space="preserve" name="NetworkOptimizer">
+    <value>网络线路优选</value>
+  </data>
+  <data xml:space="preserve" name="ReadyToScan">
+    <value>准备就绪</value>
+  </data>
+  <data xml:space="preserve" name="ScheduleOff">
+    <value>定时扫描已关闭</value>
+  </data>
+  <data xml:space="preserve" name="Overview">
+    <value>概览</value>
+  </data>
+  <data xml:space="preserve" name="Hosts">
+    <value>Hosts 管理</value>
+  </data>
+  <data xml:space="preserve" name="Settings">
+    <value>设置</value>
+  </data>
+  <data xml:space="preserve" name="NetworkOverview">
+    <value>网络概览</value>
+  </data>
+  <data xml:space="preserve" name="Cancel">
+    <value>取消</value>
+  </data>
+  <data xml:space="preserve" name="RunScans">
+    <value>开始扫描</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareThroughput">
+    <value>Cloudflare 下载速度</value>
+  </data>
+  <data xml:space="preserve" name="StartMeasurement">
+    <value>扫描后查看当前网络的测速结果</value>
+  </data>
+  <data xml:space="preserve" name="ThroughputHistory">
+    <value>Cloudflare 下载速度历史</value>
+  </data>
+  <data xml:space="preserve" name="Open">
+    <value>查看</value>
+  </data>
+  <data xml:space="preserve" name="AwaitingScan">
+    <value>等待首次扫描</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareOverviewHelp">
+    <value>验证 HTTPS 连通性并测试下载速度</value>
+  </data>
+  <data xml:space="preserve" name="GitHubOverviewHelp">
+    <value>分别检测各项 GitHub 服务</value>
+  </data>
+  <data xml:space="preserve" name="RecentActivity">
+    <value>最近扫描</value>
+  </data>
+  <data xml:space="preserve" name="ActivityEmpty">
+    <value>扫描记录将在此显示</value>
+  </data>
+  <data xml:space="preserve" name="Service">
+    <value>服务</value>
+  </data>
+  <data xml:space="preserve" name="Result">
+    <value>结果</value>
+  </data>
+  <data xml:space="preserve" name="Duration">
+    <value>耗时</value>
+  </data>
+  <data xml:space="preserve" name="CompletedAt">
+    <value>完成时间</value>
+  </data>
+  <data xml:space="preserve" name="ReadyToMeasure">
+    <value>准备测速</value>
+  </data>
+  <data xml:space="preserve" name="FilterRoutes">
+    <value>筛选线路</value>
+  </data>
+  <data xml:space="preserve" name="FullScan">
+    <value>全量扫描</value>
+  </data>
+  <data xml:space="preserve" name="CopyIp">
+    <value>复制 IP</value>
+  </data>
+  <data xml:space="preserve" name="ExportJson">
+    <value>导出 JSON</value>
+  </data>
+  <data xml:space="preserve" name="ScanToSeeResults">
+    <value>运行扫描后查看结果</value>
+  </data>
+  <data xml:space="preserve" name="MeasuredRoutes">
+    <value>已测速线路</value>
+  </data>
+  <data xml:space="preserve" name="Route">
+    <value>线路</value>
+  </data>
+  <data xml:space="preserve" name="SelectedIp">
+    <value>优选 IP</value>
+  </data>
+  <data xml:space="preserve" name="Latency">
+    <value>延迟</value>
+  </data>
+  <data xml:space="preserve" name="Download">
+    <value>下载速度</value>
+  </data>
+  <data xml:space="preserve" name="Location">
+    <value>节点</value>
+  </data>
+  <data xml:space="preserve" name="ApplyToHosts">
+    <value>写入 hosts</value>
+  </data>
+  <data xml:space="preserve" name="ScanSettings">
+    <value>扫描设置</value>
+  </data>
+  <data xml:space="preserve" name="ManagedMappings">
+    <value>已管理的映射</value>
+  </data>
+  <data xml:space="preserve" name="PreserveHosts">
+    <value>Envo 仅修改由它管理的条目</value>
+  </data>
+  <data xml:space="preserve" name="NoMappings">
+    <value>没有 Envo 管理的映射</value>
+  </data>
+  <data xml:space="preserve" name="ManagedHostsMappings">
+    <value>已管理的 hosts 映射</value>
+  </data>
+  <data xml:space="preserve" name="Hostname">
+    <value>主机名</value>
+  </data>
+  <data xml:space="preserve" name="IpAddress">
+    <value>IP 地址</value>
+  </data>
+  <data xml:space="preserve" name="Refresh">
+    <value>刷新</value>
+  </data>
+  <data xml:space="preserve" name="RemoveSelected">
+    <value>移除所选</value>
+  </data>
+  <data xml:space="preserve" name="RemoveAll">
+    <value>全部移除</value>
+  </data>
+  <data xml:space="preserve" name="ScheduleAndBackground">
+    <value>定时与后台运行</value>
+  </data>
+  <data xml:space="preserve" name="ScheduleCloudflare">
+    <value>定时扫描 Cloudflare</value>
+  </data>
+  <data xml:space="preserve" name="ScheduleGitHub">
+    <value>定时扫描 GitHub</value>
+  </data>
+  <data xml:space="preserve" name="IntervalMinutes">
+    <value>扫描间隔（分钟）</value>
+  </data>
+  <data xml:space="preserve" name="KeepInTray">
+    <value>关闭窗口后继续在托盘运行</value>
+  </data>
+  <data xml:space="preserve" name="StartWithWindows">
+    <value>登录 Windows 时启动</value>
+  </data>
+  <data xml:space="preserve" name="AutoApply">
+    <value>自动写入已验证的线路</value>
+  </data>
+  <data xml:space="preserve" name="RestartAdmin">
+    <value>以管理员身份重启</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareScan">
+    <value>Cloudflare 扫描</value>
+  </data>
+  <data xml:space="preserve" name="ScanDepth">
+    <value>扫描策略</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareScanDepth">
+    <value>Cloudflare 扫描策略</value>
+  </data>
+  <data xml:space="preserve" name="Adaptive">
+    <value>自适应</value>
+  </data>
+  <data xml:space="preserve" name="Quick">
+    <value>快速扫描</value>
+  </data>
+  <data xml:space="preserve" name="Full">
+    <value>全量扫描</value>
+  </data>
+  <data xml:space="preserve" name="AddressFamily">
+    <value>地址类型</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareAddressFamily">
+    <value>Cloudflare 地址类型</value>
+  </data>
+  <data xml:space="preserve" name="DualStack">
+    <value>IPv4 和 IPv6</value>
+  </data>
+  <data xml:space="preserve" name="HttpsDownloadUrl">
+    <value>HTTPS 下载地址</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareDownloadUrl">
+    <value>Cloudflare HTTPS 下载地址</value>
+  </data>
+  <data xml:space="preserve" name="DefaultDownloadUrl">
+    <value>留空时使用 speed.cloudflare.com</value>
+  </data>
+  <data xml:space="preserve" name="CustomRanges">
+    <value>自定义 IP 或 CIDR 文件</value>
+  </data>
+  <data xml:space="preserve" name="Browse">
+    <value>浏览</value>
+  </data>
+  <data xml:space="preserve" name="CustomCloudflareRanges">
+    <value>自定义 Cloudflare IP 文件</value>
+  </data>
+  <data xml:space="preserve" name="AdvancedCloudflare">
+    <value>Cloudflare 高级选项</value>
+  </data>
+  <data xml:space="preserve" name="SampleLimit">
+    <value>采样上限</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareSampleLimit">
+    <value>Cloudflare 采样上限</value>
+  </data>
+  <data xml:space="preserve" name="TcpConcurrency">
+    <value>TCP 并发数</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareConcurrency">
+    <value>Cloudflare TCP 并发数</value>
+  </data>
+  <data xml:space="preserve" name="DownloadMiB">
+    <value>下载大小（MiB）</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareDownloadMiB">
+    <value>Cloudflare 下载大小（MiB）</value>
+  </data>
+  <data xml:space="preserve" name="GitHubScan">
+    <value>GitHub 扫描</value>
+  </data>
+  <data xml:space="preserve" name="ServiceScope">
+    <value>服务范围</value>
+  </data>
+  <data xml:space="preserve" name="GitHubServiceScope">
+    <value>GitHub 服务范围</value>
+  </data>
+  <data xml:space="preserve" name="CoreServices">
+    <value>核心服务</value>
+  </data>
+  <data xml:space="preserve" name="AllServices">
+    <value>全部服务</value>
+  </data>
+  <data xml:space="preserve" name="CustomHostnames">
+    <value>自定义主机名</value>
+  </data>
+  <data xml:space="preserve" name="GitHubAddressFamily">
+    <value>GitHub 地址类型</value>
+  </data>
+  <data xml:space="preserve" name="ExcludeGist">
+    <value>跳过 Gist</value>
+  </data>
+  <data xml:space="preserve" name="DohFallback">
+    <value>初始线路均失败时使用 DoH 查询</value>
+  </data>
+  <data xml:space="preserve" name="AdditionalGitHubHostnames">
+    <value>附加 GitHub 主机名</value>
+  </data>
+  <data xml:space="preserve" name="AdvancedGitHub">
+    <value>GitHub 高级选项</value>
+  </data>
+  <data xml:space="preserve" name="SeedFormat">
+    <value>种子地址（主机名=IP）</value>
+  </data>
+  <data xml:space="preserve" name="GitHubSeeds">
+    <value>GitHub 种子地址</value>
+  </data>
+  <data xml:space="preserve" name="CandidatesPerHost">
+    <value>每个主机名的候选数</value>
+  </data>
+  <data xml:space="preserve" name="GitHubCandidates">
+    <value>GitHub 每个主机名的候选数</value>
+  </data>
+  <data xml:space="preserve" name="Preferences">
+    <value>偏好设置</value>
+  </data>
+  <data xml:space="preserve" name="Theme">
+    <value>外观</value>
+  </data>
+  <data xml:space="preserve" name="System">
+    <value>跟随系统</value>
+  </data>
+  <data xml:space="preserve" name="Light">
+    <value>浅色</value>
+  </data>
+  <data xml:space="preserve" name="Dark">
+    <value>深色</value>
+  </data>
+  <data xml:space="preserve" name="MinimumGain">
+    <value>最低配对增益（%）</value>
+  </data>
+  <data xml:space="preserve" name="OpenDataFolder">
+    <value>打开数据目录</value>
+  </data>
+  <data xml:space="preserve" name="Language">
+    <value>语言</value>
+  </data>
+  <data xml:space="preserve" name="OpenEnvo">
+    <value>打开 Envo</value>
+  </data>
+  <data xml:space="preserve" name="CancelScan">
+    <value>取消扫描</value>
+  </data>
+  <data xml:space="preserve" name="QuitEnvo">
+    <value>退出 Envo</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareRoutes">
+    <value>Cloudflare 线路</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareSubtitle">
+    <value>对比当前网络下通过验证的边缘线路</value>
+  </data>
+  <data xml:space="preserve" name="GitHubRoutes">
+    <value>GitHub 线路</value>
+  </data>
+  <data xml:space="preserve" name="GitHubSubtitle">
+    <value>为各项 GitHub 服务选择已验证的地址</value>
+  </data>
+  <data xml:space="preserve" name="HostsSubtitle">
+    <value>查看或移除 Envo 写入的地址</value>
+  </data>
+  <data xml:space="preserve" name="SettingsSubtitle">
+    <value>调整扫描、自动化和界面外观</value>
+  </data>
+  <data xml:space="preserve" name="OverviewSubtitle">
+    <value>从这台电脑测速并优选线路</value>
+  </data>
+  <data xml:space="preserve" name="RunScan">
+    <value>开始扫描</value>
+  </data>
+  <data xml:space="preserve" name="SaveSettings">
+    <value>保存设置</value>
+  </data>
+  <data xml:space="preserve" name="MeasuredAt">
+    <value>测速时间 {0:g}</value>
+  </data>
+  <data xml:space="preserve" name="HttpsLatency">
+    <value>HTTPS 延迟 {0:0} 毫秒</value>
+  </data>
+  <data xml:space="preserve" name="VerifiedCandidates">
+    <value>{1:N0} 个候选地址中有 {0:N0} 个通过验证</value>
+  </data>
+  <data xml:space="preserve" name="VerifiedFraction">
+    <value>{0} / {1} 已验证</value>
+  </data>
+  <data xml:space="preserve" name="FasterAndFallback">
+    <value>{0} 条提速 · {1} 条可用备用线路</value>
+  </data>
+  <data xml:space="preserve" name="ServiceHostname">
+    <value>服务主机名</value>
+  </data>
+  <data xml:space="preserve" name="AdaptiveScreening">
+    <value>自适应筛选 · 暂缓检测 {0:N0} 个网段</value>
+  </data>
+  <data xml:space="preserve" name="ScreeningRecovery">
+    <value>自适应筛选失败后扩大范围重测</value>
+  </data>
+  <data xml:space="preserve" name="SampledIps">
+    <value>采样 {0:N0} 个 IP</value>
+  </data>
+  <data xml:space="preserve" name="HttpsVerified">
+    <value>{0:N0} 个通过 HTTPS 验证</value>
+  </data>
+  <data xml:space="preserve" name="Seconds">
+    <value>{0:0.0} 秒</value>
+  </data>
+  <data xml:space="preserve" name="LatencyValue">
+    <value>{0:0} 毫秒</value>
+  </data>
+  <data xml:space="preserve" name="Selected">
+    <value>已优选</value>
+  </data>
+  <data xml:space="preserve" name="FastestMeasured">
+    <value>实测速率最高</value>
+  </data>
+  <data xml:space="preserve" name="Verified">
+    <value>已验证</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareRouteDetail">
+    <value>TCP 延迟 {0:0} 毫秒 · 首字节 {1:0} 毫秒 · 下载成功 {2}/{3} 次</value>
+  </data>
+  <data xml:space="preserve" name="GitHubVerified">
+    <value>{1} 项服务中有 {0} 项通过验证</value>
+  </data>
+  <data xml:space="preserve" name="MissingGitHubMeta">
+    <value>GitHub Meta 无法访问</value>
+  </data>
+  <data xml:space="preserve" name="GitHubRouteCount">
+    <value>{0}/{1} 个 IP 通过验证</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareRankHelp">
+    <value>按下载速率排序并配对复测</value>
+  </data>
+  <data xml:space="preserve" name="GitHubRankHelp">
+    <value>检测 HTTPS、Git、内容分发和 SSH 线路</value>
+  </data>
+  <data xml:space="preserve" name="FasterRoute">
+    <value>线路提速</value>
+  </data>
+  <data xml:space="preserve" name="VerifiedFallback">
+    <value>已验证的备用线路</value>
+  </data>
+  <data xml:space="preserve" name="SshGuard">
+    <value>保留兼容 SSH 的线路</value>
+  </data>
+  <data xml:space="preserve" name="Unavailable">
+    <value>不可用</value>
+  </data>
+  <data xml:space="preserve" name="ReferenceKept">
+    <value>保留基准线路</value>
+  </data>
+  <data xml:space="preserve" name="NoMatchingRoutes">
+    <value>没有符合筛选条件的线路</value>
+  </data>
+  <data xml:space="preserve" name="IpCopied">
+    <value>已复制 IP 地址</value>
+  </data>
+  <data xml:space="preserve" name="JsonFiles">
+    <value>JSON 报告 (*.json)|*.json</value>
+  </data>
+  <data xml:space="preserve" name="ReportExported">
+    <value>已导出报告</value>
+  </data>
+  <data xml:space="preserve" name="ReadingHosts">
+    <value>正在读取系统 hosts 文件</value>
+  </data>
+  <data xml:space="preserve" name="AdminActive">
+    <value>已取得管理员权限</value>
+  </data>
+  <data xml:space="preserve" name="HostsNeedsApproval">
+    <value>修改需要管理员授权</value>
+  </data>
+  <data xml:space="preserve" name="CannotReadMappings">
+    <value>无法读取已管理的映射</value>
+  </data>
+  <data xml:space="preserve" name="GitHubVerifiedCount">
+    <value>{0} 项通过验证的 GitHub 服务</value>
+  </data>
+  <data xml:space="preserve" name="ApplyAddressesPrompt">
+    <value>将 {0} 的最新验证地址写入 hosts</value>
+  </data>
+  <data xml:space="preserve" name="UpdateHosts">
+    <value>更新 hosts</value>
+  </data>
+  <data xml:space="preserve" name="HostsUpToDate">
+    <value>hosts 已是最新</value>
+  </data>
+  <data xml:space="preserve" name="MappingsUpdated">
+    <value>已更新 {0} 条 hosts 映射</value>
+  </data>
+  <data xml:space="preserve" name="RemoveAllPrompt">
+    <value>从 hosts 移除 Envo 管理的所有条目</value>
+  </data>
+  <data xml:space="preserve" name="RemoveMappings">
+    <value>移除已管理的映射</value>
+  </data>
+  <data xml:space="preserve" name="MappingsCleared">
+    <value>已移除 Envo 管理的映射</value>
+  </data>
+  <data xml:space="preserve" name="MappingsRemoved">
+    <value>已移除 {0} 条 hosts 映射</value>
+  </data>
+  <data xml:space="preserve" name="UpdatingHosts">
+    <value>正在更新 hosts</value>
+  </data>
+  <data xml:space="preserve" name="AdminCanceled">
+    <value>已取消管理员授权</value>
+  </data>
+  <data xml:space="preserve" name="AdminAutoApplyHelp">
+    <value>保持当前管理员会话运行即可自动更新 hosts</value>
+  </data>
+  <data xml:space="preserve" name="AutoApplyNeedsAdmin">
+    <value>自动更新 hosts 需要管理员会话</value>
+  </data>
+  <data xml:space="preserve" name="SettingsSaved">
+    <value>已保存设置</value>
+  </data>
+  <data xml:space="preserve" name="NumberRange">
+    <value>{0}须在 {1} 至 {2} 之间</value>
+  </data>
+  <data xml:space="preserve" name="TextFiles">
+    <value>文本文件 (*.txt)|*.txt|所有文件 (*.*)|*.*</value>
+  </data>
+  <data xml:space="preserve" name="ReadFileError">
+    <value>无法读取 {0}</value>
+  </data>
+  <data xml:space="preserve" name="StartingScan">
+    <value>开始扫描 {0}</value>
+  </data>
+  <data xml:space="preserve" name="ScanCanceled">
+    <value>已取消扫描</value>
+  </data>
+  <data xml:space="preserve" name="TargetCanceled">
+    <value>已取消 {0} 扫描</value>
+  </data>
+  <data xml:space="preserve" name="Discovering">
+    <value>正在发现 {0} 地址</value>
+  </data>
+  <data xml:space="preserve" name="ScreeningIps">
+    <value>正在筛选 {0} 个 Cloudflare IP</value>
+  </data>
+  <data xml:space="preserve" name="VerifyingCloudflare">
+    <value>正在验证 {0} 条 Cloudflare 线路的 HTTPS</value>
+  </data>
+  <data xml:space="preserve" name="MeasuringDownload">
+    <value>正在对 {0} 条线路测速</value>
+  </data>
+  <data xml:space="preserve" name="ConfirmingCloudflare">
+    <value>正在复测 Cloudflare 提速 · 第 {0} 轮</value>
+  </data>
+  <data xml:space="preserve" name="MeasuringGitHub">
+    <value>正在检测 GitHub 服务 · 已完成 {0}</value>
+  </data>
+  <data xml:space="preserve" name="Measuring">
+    <value>正在测速 {0}</value>
+  </data>
+  <data xml:space="preserve" name="ScanInProgress">
+    <value>扫描进行中</value>
+  </data>
+  <data xml:space="preserve" name="Scanning">
+    <value>正在扫描 {0}</value>
+  </data>
+  <data xml:space="preserve" name="ScanDue">
+    <value>等待执行定时扫描</value>
+  </data>
+  <data xml:space="preserve" name="NextScanAt">
+    <value>下次扫描 {0:t}</value>
+  </data>
+  <data xml:space="preserve" name="DownloadVia">
+    <value>通过 {1} 测得 {0:0.0} Mbps</value>
+  </data>
+  <data xml:space="preserve" name="DownloadRate">
+    <value>{0:0.0} Mbps</value>
+  </data>
+  <data xml:space="preserve" name="Completed">
+    <value>已完成</value>
+  </data>
+  <data xml:space="preserve" name="Failed">
+    <value>失败</value>
+  </data>
+  <data xml:space="preserve" name="Canceled">
+    <value>已取消</value>
+  </data>
+  <data xml:space="preserve" name="Reference">
+    <value>基准地址 {0}</value>
+  </data>
+  <data xml:space="preserve" name="PairedGain">
+    <value>配对增益 {0:+0.0;-0.0;0.0}%</value>
+  </data>
+  <data xml:space="preserve" name="SpeedHistory">
+    <value>下载速度历史</value>
+  </data>
+  <data xml:space="preserve" name="NoMeasurements">
+    <value>暂无测速记录</value>
+  </data>
+  <data xml:space="preserve" name="HistoryTimestamp">
+    <value>M月d日 HH:mm</value>
+  </data>
+  <data xml:space="preserve" name="HistoryDay">
+    <value>M月d日</value>
+  </data>
+  <data xml:space="preserve" name="InvalidUrl">
+    <value>请输入带有域名的 HTTPS 下载地址</value>
+  </data>
+  <data xml:space="preserve" name="MissingRanges">
+    <value>找不到 Cloudflare 网段文件</value>
+  </data>
+  <data xml:space="preserve" name="MissingGitHubHostname">
+    <value>自定义扫描至少需要一个 GitHub 主机名</value>
+  </data>
+  <data xml:space="preserve" name="InvalidGitHubSeed">
+    <value>请按主机名=IP的格式输入 GitHub 种子地址</value>
+  </data>
+  <data xml:space="preserve" name="InvalidHostname">
+    <value>DNS 主机名无效 {0}</value>
+  </data>
+  <data xml:space="preserve" name="MissingEngine">
+    <value>找不到 Envo 引擎，请重新安装或完整解压 ZIP</value>
+  </data>
+  <data xml:space="preserve" name="CannotStartEngine">
+    <value>无法启动 Envo 引擎</value>
+  </data>
+  <data xml:space="preserve" name="EngineExit">
+    <value>Envo 引擎退出，错误代码 {0}</value>
+  </data>
+  <data xml:space="preserve" name="StartAdminForHosts">
+    <value>请以管理员身份启动 Envo 以便定时更新 hosts</value>
+  </data>
+  <data xml:space="preserve" name="ElevatedHostsFailed">
+    <value>管理员进程未能更新 hosts</value>
+  </data>
+  <data xml:space="preserve" name="CannotStartAdmin">
+    <value>无法以管理员身份启动 Envo</value>
+  </data>
+  <data xml:space="preserve" name="InvalidAdminRequest">
+    <value>管理员 hosts 请求无效</value>
+  </data>
+  <data xml:space="preserve" name="AlreadyElevated">
+    <value>Envo 已在以管理员身份运行，请从托盘打开</value>
+  </data>
+  <data xml:space="preserve" name="InvalidReport">
+    <value>无法读取 Envo 测速结果</value>
+  </data>
+  <data xml:space="preserve" name="StartupFailed">
+    <value>无法启动 Envo</value>
+  </data>
+  <data xml:space="preserve" name="ScanFailed">
+    <value>扫描失败</value>
+  </data>
+  <data xml:space="preserve" name="HostsFailed">
+    <value>无法更新 hosts</value>
+  </data>
+  <data xml:space="preserve" name="SettingsFailed">
+    <value>无法保存设置</value>
+  </data>
+  <data xml:space="preserve" name="OpenFolderFailed">
+    <value>无法打开数据目录</value>
+  </data>
+  <data xml:space="preserve" name="ClipboardFailed">
+    <value>无法复制到剪贴板</value>
+  </data>
+  <data xml:space="preserve" name="ExportFailed">
+    <value>无法导出报告</value>
+  </data>
+  <data xml:space="preserve" name="CopyDiagnostics">
+    <value>复制诊断详情</value>
+  </data>
+  <data xml:space="preserve" name="DiagnosticsCopied">
+    <value>已复制诊断详情</value>
+  </data>
+  <data xml:space="preserve" name="PermissionDenied">
+    <value>访问权限不足</value>
+  </data>
+  <data xml:space="preserve" name="FileAccessFailed">
+    <value>无法访问所需文件</value>
+  </data>
+  <data xml:space="preserve" name="NoVerifiedRoutes">
+    <value>没有线路通过验证</value>
+  </data>
+  <data xml:space="preserve" name="NetworkTimedOut">
+    <value>连接超时</value>
+  </data>
+  <data xml:space="preserve" name="TlsFailed">
+    <value>HTTPS 证书验证失败</value>
+  </data>
+  <data xml:space="preserve" name="DownloadFailed">
+    <value>没有完成的下载测试</value>
+  </data>
+  <data xml:space="preserve" name="OpenSshMissing">
+    <value>请在 Windows 可选功能中启用 OpenSSH 客户端</value>
+  </data>
+  <data xml:space="preserve" name="UnmanagedConflict">
+    <value>此主机名在 Envo 管理范围外已有映射</value>
+  </data>
+  <data xml:space="preserve" name="HostsLocked">
+    <value>hosts 文件正被占用</value>
+  </data>
+  <data xml:space="preserve" name="UnsupportedGitHubDomain">
+    <value>此主机名不属于受支持的 GitHub 服务域名</value>
+  </data>
+  <data xml:space="preserve" name="NoGitHubAfterGist">
+    <value>跳过 Gist 后没有可检测的 GitHub 服务</value>
+  </data>
+  <data xml:space="preserve" name="UnselectedSeed">
+    <value>种子地址的主机名不在当前扫描范围内</value>
+  </data>
+  <data xml:space="preserve" name="RouteVerificationFailed">
+    <value>线路验证失败</value>
+  </data>
+</root>

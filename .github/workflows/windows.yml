@@ -41,20 +41,26 @@ jobs:
           Copy-Item 'target\x86_64-pc-windows-msvc\release\envo.exe' "$package\engine\envo.exe"
           $version = ([xml](Get-Content -Raw desktop/Envo.csproj)).Project.PropertyGroup.Version
           $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
-          & $iscc "/DAppVersion=$version" "/DPackage=$package" "/DDestination=$($dist.FullName)" desktop/installer.iss
+          $zh = Join-Path $env:RUNNER_TEMP 'ChineseSimplified.isl'
+          $innoVersion = 'cfdf48923178df4b4f040e038b423aa555a61ffc' # Inno Setup 6.7.1
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/jrsoftware/issrc/$innoVersion/Files/Languages/Unofficial/ChineseSimplified.isl" -OutFile $zh
+          if ((Get-FileHash -Algorithm SHA256 $zh).Hash -ne '7d544b9bb1d142cfa11f2e5d3cc8abe2e55f8e066c5124e3772675aa236e1278') {
+            throw 'Unexpected Inno Setup Chinese language file'
+          }
+          & $iscc "/DAppVersion=$version" "/DPackage=$package" "/DDestination=$($dist.FullName)" "/DChineseMessages=$zh" desktop/installer.iss
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Compress-Archive -Path "$package\*" -DestinationPath "$dist\Envo-Portable-win-x64.zip"
           Get-ChildItem "$dist\*.exe","$dist\*.zip" | Get-FileHash -Algorithm SHA256 |
             ForEach-Object { "$($_.Hash.ToLowerInvariant())  $(Split-Path $_.Path -Leaf)" } |
             Set-Content "$dist\SHA256SUMS.txt" -Encoding ascii
-      - name: Verify the installed client on Windows
+      - name: Verify Chinese installation and scheduled scanning
         timeout-minutes: 3
         shell: pwsh
         run: |
           $dist = Join-Path $PWD 'target\desktop-dist'
-          $install = Join-Path $env:RUNNER_TEMP 'Envo installed'
+          $install = Join-Path $env:RUNNER_TEMP 'Envo 中文客户端'
           $evidence = New-Item -ItemType Directory -Force 'target\desktop-evidence'
-          $setup = Start-Process "$dist\Envo-Setup-win-x64.exe" -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', ('/DIR="{0}"' -f $install)) -Wait -PassThru
+          $setup = Start-Process "$dist\Envo-Setup-win-x64.exe" -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LANG=chinesesimplified', ('/DIR="{0}"' -f $install)) -Wait -PassThru
           if ($setup.ExitCode) { throw "Installer exited with $($setup.ExitCode)" }
           $client = Start-Process "$install\Envo.exe" -ArgumentList ('--self-check "{0}"' -f $evidence.FullName) -PassThru
           if (!$client.WaitForExit(100000)) {

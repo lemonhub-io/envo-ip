@@ -1,0 +1,690 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data xml:space="preserve" name="Minimize">
+    <value>Minimize</value>
+  </data>
+  <data xml:space="preserve" name="Maximize">
+    <value>Maximize or restore</value>
+  </data>
+  <data xml:space="preserve" name="Close">
+    <value>Close</value>
+  </data>
+  <data xml:space="preserve" name="NetworkOptimizer">
+    <value>Network optimizer</value>
+  </data>
+  <data xml:space="preserve" name="ReadyToScan">
+    <value>Ready to scan</value>
+  </data>
+  <data xml:space="preserve" name="ScheduleOff">
+    <value>Schedule off</value>
+  </data>
+  <data xml:space="preserve" name="Overview">
+    <value>Overview</value>
+  </data>
+  <data xml:space="preserve" name="Hosts">
+    <value>Hosts</value>
+  </data>
+  <data xml:space="preserve" name="Settings">
+    <value>Settings</value>
+  </data>
+  <data xml:space="preserve" name="NetworkOverview">
+    <value>Network overview</value>
+  </data>
+  <data xml:space="preserve" name="Cancel">
+    <value>Cancel</value>
+  </data>
+  <data xml:space="preserve" name="RunScans">
+    <value>Run scans</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareThroughput">
+    <value>Cloudflare throughput</value>
+  </data>
+  <data xml:space="preserve" name="StartMeasurement">
+    <value>Run a scan to measure this network</value>
+  </data>
+  <data xml:space="preserve" name="ThroughputHistory">
+    <value>Cloudflare throughput history</value>
+  </data>
+  <data xml:space="preserve" name="Open">
+    <value>Open</value>
+  </data>
+  <data xml:space="preserve" name="AwaitingScan">
+    <value>Awaiting first scan</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareOverviewHelp">
+    <value>HTTPS verification and download testing</value>
+  </data>
+  <data xml:space="preserve" name="GitHubOverviewHelp">
+    <value>Independent checks for each service</value>
+  </data>
+  <data xml:space="preserve" name="RecentActivity">
+    <value>Recent activity</value>
+  </data>
+  <data xml:space="preserve" name="ActivityEmpty">
+    <value>Completed scans will appear here</value>
+  </data>
+  <data xml:space="preserve" name="Service">
+    <value>Service</value>
+  </data>
+  <data xml:space="preserve" name="Result">
+    <value>Result</value>
+  </data>
+  <data xml:space="preserve" name="Duration">
+    <value>Duration</value>
+  </data>
+  <data xml:space="preserve" name="CompletedAt">
+    <value>Completed</value>
+  </data>
+  <data xml:space="preserve" name="ReadyToMeasure">
+    <value>Ready to measure</value>
+  </data>
+  <data xml:space="preserve" name="FilterRoutes">
+    <value>Filter routes</value>
+  </data>
+  <data xml:space="preserve" name="FullScan">
+    <value>Full scan</value>
+  </data>
+  <data xml:space="preserve" name="CopyIp">
+    <value>Copy IP</value>
+  </data>
+  <data xml:space="preserve" name="ExportJson">
+    <value>Export JSON</value>
+  </data>
+  <data xml:space="preserve" name="ScanToSeeResults">
+    <value>Run a scan to see results</value>
+  </data>
+  <data xml:space="preserve" name="MeasuredRoutes">
+    <value>Measured routes</value>
+  </data>
+  <data xml:space="preserve" name="Route">
+    <value>Route</value>
+  </data>
+  <data xml:space="preserve" name="SelectedIp">
+    <value>Selected IP</value>
+  </data>
+  <data xml:space="preserve" name="Latency">
+    <value>Latency</value>
+  </data>
+  <data xml:space="preserve" name="Download">
+    <value>Download</value>
+  </data>
+  <data xml:space="preserve" name="Location">
+    <value>Location</value>
+  </data>
+  <data xml:space="preserve" name="ApplyToHosts">
+    <value>Apply to hosts</value>
+  </data>
+  <data xml:space="preserve" name="ScanSettings">
+    <value>Scan settings</value>
+  </data>
+  <data xml:space="preserve" name="ManagedMappings">
+    <value>Managed mappings</value>
+  </data>
+  <data xml:space="preserve" name="PreserveHosts">
+    <value>Envo preserves entries outside its own block</value>
+  </data>
+  <data xml:space="preserve" name="NoMappings">
+    <value>No Envo mappings</value>
+  </data>
+  <data xml:space="preserve" name="ManagedHostsMappings">
+    <value>Managed hosts mappings</value>
+  </data>
+  <data xml:space="preserve" name="Hostname">
+    <value>Hostname</value>
+  </data>
+  <data xml:space="preserve" name="IpAddress">
+    <value>IP address</value>
+  </data>
+  <data xml:space="preserve" name="Refresh">
+    <value>Refresh</value>
+  </data>
+  <data xml:space="preserve" name="RemoveSelected">
+    <value>Remove selected</value>
+  </data>
+  <data xml:space="preserve" name="RemoveAll">
+    <value>Remove all</value>
+  </data>
+  <data xml:space="preserve" name="ScheduleAndBackground">
+    <value>Schedule and background</value>
+  </data>
+  <data xml:space="preserve" name="ScheduleCloudflare">
+    <value>Schedule Cloudflare scans</value>
+  </data>
+  <data xml:space="preserve" name="ScheduleGitHub">
+    <value>Schedule GitHub scans</value>
+  </data>
+  <data xml:space="preserve" name="IntervalMinutes">
+    <value>Interval in minutes</value>
+  </data>
+  <data xml:space="preserve" name="KeepInTray">
+    <value>Keep running in the notification area</value>
+  </data>
+  <data xml:space="preserve" name="StartWithWindows">
+    <value>Start when I sign in to Windows</value>
+  </data>
+  <data xml:space="preserve" name="AutoApply">
+    <value>Automatically apply verified routes</value>
+  </data>
+  <data xml:space="preserve" name="RestartAdmin">
+    <value>Restart as administrator</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareScan">
+    <value>Cloudflare scan</value>
+  </data>
+  <data xml:space="preserve" name="ScanDepth">
+    <value>Scan depth</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareScanDepth">
+    <value>Cloudflare scan depth</value>
+  </data>
+  <data xml:space="preserve" name="Adaptive">
+    <value>Adaptive</value>
+  </data>
+  <data xml:space="preserve" name="Quick">
+    <value>Quick</value>
+  </data>
+  <data xml:space="preserve" name="Full">
+    <value>Full</value>
+  </data>
+  <data xml:space="preserve" name="AddressFamily">
+    <value>Address family</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareAddressFamily">
+    <value>Cloudflare address family</value>
+  </data>
+  <data xml:space="preserve" name="DualStack">
+    <value>Dual stack</value>
+  </data>
+  <data xml:space="preserve" name="HttpsDownloadUrl">
+    <value>HTTPS download URL</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareDownloadUrl">
+    <value>Cloudflare HTTPS download URL</value>
+  </data>
+  <data xml:space="preserve" name="DefaultDownloadUrl">
+    <value>Leave blank to use speed.cloudflare.com</value>
+  </data>
+  <data xml:space="preserve" name="CustomRanges">
+    <value>Custom IP or CIDR file</value>
+  </data>
+  <data xml:space="preserve" name="Browse">
+    <value>Browse</value>
+  </data>
+  <data xml:space="preserve" name="CustomCloudflareRanges">
+    <value>Custom Cloudflare IP file</value>
+  </data>
+  <data xml:space="preserve" name="AdvancedCloudflare">
+    <value>Advanced Cloudflare options</value>
+  </data>
+  <data xml:space="preserve" name="SampleLimit">
+    <value>Sample limit</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareSampleLimit">
+    <value>Cloudflare sample limit</value>
+  </data>
+  <data xml:space="preserve" name="TcpConcurrency">
+    <value>TCP concurrency</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareConcurrency">
+    <value>Cloudflare TCP concurrency</value>
+  </data>
+  <data xml:space="preserve" name="DownloadMiB">
+    <value>Download MiB</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareDownloadMiB">
+    <value>Cloudflare download MiB</value>
+  </data>
+  <data xml:space="preserve" name="GitHubScan">
+    <value>GitHub scan</value>
+  </data>
+  <data xml:space="preserve" name="ServiceScope">
+    <value>Service scope</value>
+  </data>
+  <data xml:space="preserve" name="GitHubServiceScope">
+    <value>GitHub service scope</value>
+  </data>
+  <data xml:space="preserve" name="CoreServices">
+    <value>Core services</value>
+  </data>
+  <data xml:space="preserve" name="AllServices">
+    <value>All services</value>
+  </data>
+  <data xml:space="preserve" name="CustomHostnames">
+    <value>Custom hostnames</value>
+  </data>
+  <data xml:space="preserve" name="GitHubAddressFamily">
+    <value>GitHub address family</value>
+  </data>
+  <data xml:space="preserve" name="ExcludeGist">
+    <value>Exclude Gist</value>
+  </data>
+  <data xml:space="preserve" name="DohFallback">
+    <value>Use DNS over HTTPS when initial routes fail</value>
+  </data>
+  <data xml:space="preserve" name="AdditionalGitHubHostnames">
+    <value>Additional GitHub hostnames</value>
+  </data>
+  <data xml:space="preserve" name="AdvancedGitHub">
+    <value>Advanced GitHub options</value>
+  </data>
+  <data xml:space="preserve" name="SeedFormat">
+    <value>Seed entries in hostname=IP format</value>
+  </data>
+  <data xml:space="preserve" name="GitHubSeeds">
+    <value>GitHub seed entries</value>
+  </data>
+  <data xml:space="preserve" name="CandidatesPerHost">
+    <value>Candidates per hostname</value>
+  </data>
+  <data xml:space="preserve" name="GitHubCandidates">
+    <value>GitHub candidates per hostname</value>
+  </data>
+  <data xml:space="preserve" name="Preferences">
+    <value>Preferences</value>
+  </data>
+  <data xml:space="preserve" name="Theme">
+    <value>Theme</value>
+  </data>
+  <data xml:space="preserve" name="System">
+    <value>Follow system</value>
+  </data>
+  <data xml:space="preserve" name="Light">
+    <value>Light</value>
+  </data>
+  <data xml:space="preserve" name="Dark">
+    <value>Dark</value>
+  </data>
+  <data xml:space="preserve" name="MinimumGain">
+    <value>Minimum paired gain in percent</value>
+  </data>
+  <data xml:space="preserve" name="OpenDataFolder">
+    <value>Open data folder</value>
+  </data>
+  <data xml:space="preserve" name="Language">
+    <value>Language</value>
+  </data>
+  <data xml:space="preserve" name="OpenEnvo">
+    <value>Open Envo</value>
+  </data>
+  <data xml:space="preserve" name="CancelScan">
+    <value>Cancel scan</value>
+  </data>
+  <data xml:space="preserve" name="QuitEnvo">
+    <value>Quit Envo</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareRoutes">
+    <value>Cloudflare routes</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareSubtitle">
+    <value>Compare verified edge routes from this network</value>
+  </data>
+  <data xml:space="preserve" name="GitHubRoutes">
+    <value>GitHub routes</value>
+  </data>
+  <data xml:space="preserve" name="GitHubSubtitle">
+    <value>Find a verified address for each GitHub service</value>
+  </data>
+  <data xml:space="preserve" name="HostsSubtitle">
+    <value>Review or remove addresses applied by Envo</value>
+  </data>
+  <data xml:space="preserve" name="SettingsSubtitle">
+    <value>Configure scans, automation and appearance</value>
+  </data>
+  <data xml:space="preserve" name="OverviewSubtitle">
+    <value>Measure and improve the routes from this PC</value>
+  </data>
+  <data xml:space="preserve" name="RunScan">
+    <value>Run scan</value>
+  </data>
+  <data xml:space="preserve" name="SaveSettings">
+    <value>Save settings</value>
+  </data>
+  <data xml:space="preserve" name="MeasuredAt">
+    <value>Measured {0:g}</value>
+  </data>
+  <data xml:space="preserve" name="HttpsLatency">
+    <value>{0:0} ms HTTPS</value>
+  </data>
+  <data xml:space="preserve" name="VerifiedCandidates">
+    <value>{0:N0} verified of {1:N0} candidates</value>
+  </data>
+  <data xml:space="preserve" name="VerifiedFraction">
+    <value>{0} / {1} verified</value>
+  </data>
+  <data xml:space="preserve" name="FasterAndFallback">
+    <value>{0} faster  ·  {1} verified fallback</value>
+  </data>
+  <data xml:space="preserve" name="ServiceHostname">
+    <value>Service hostname</value>
+  </data>
+  <data xml:space="preserve" name="AdaptiveScreening">
+    <value>Adaptive screening  ·  {0:N0} subnets deferred</value>
+  </data>
+  <data xml:space="preserve" name="ScreeningRecovery">
+    <value>Broad screening after adaptive fallback</value>
+  </data>
+  <data xml:space="preserve" name="SampledIps">
+    <value>{0:N0} sampled IPs</value>
+  </data>
+  <data xml:space="preserve" name="HttpsVerified">
+    <value>{0:N0} HTTPS verified</value>
+  </data>
+  <data xml:space="preserve" name="Seconds">
+    <value>{0:0.0} s</value>
+  </data>
+  <data xml:space="preserve" name="LatencyValue">
+    <value>{0:0} ms</value>
+  </data>
+  <data xml:space="preserve" name="Selected">
+    <value>Selected</value>
+  </data>
+  <data xml:space="preserve" name="FastestMeasured">
+    <value>Fastest measured</value>
+  </data>
+  <data xml:space="preserve" name="Verified">
+    <value>Verified</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareRouteDetail">
+    <value>{0:0} ms TCP  ·  {1:0} ms first byte  ·  {2}/{3} downloads</value>
+  </data>
+  <data xml:space="preserve" name="GitHubVerified">
+    <value>{0} of {1} services verified</value>
+  </data>
+  <data xml:space="preserve" name="MissingGitHubMeta">
+    <value>GitHub Meta unavailable</value>
+  </data>
+  <data xml:space="preserve" name="GitHubRouteCount">
+    <value>{0}/{1} IPs verified</value>
+  </data>
+  <data xml:space="preserve" name="CloudflareRankHelp">
+    <value>Rank addresses by throughput and paired confirmation</value>
+  </data>
+  <data xml:space="preserve" name="GitHubRankHelp">
+    <value>Check HTTPS, Git, content delivery and SSH routes</value>
+  </data>
+  <data xml:space="preserve" name="FasterRoute">
+    <value>Faster route</value>
+  </data>
+  <data xml:space="preserve" name="VerifiedFallback">
+    <value>Verified fallback</value>
+  </data>
+  <data xml:space="preserve" name="SshGuard">
+    <value>SSH guard</value>
+  </data>
+  <data xml:space="preserve" name="Unavailable">
+    <value>Unavailable</value>
+  </data>
+  <data xml:space="preserve" name="ReferenceKept">
+    <value>Reference kept</value>
+  </data>
+  <data xml:space="preserve" name="NoMatchingRoutes">
+    <value>No matching routes</value>
+  </data>
+  <data xml:space="preserve" name="IpCopied">
+    <value>IP address copied</value>
+  </data>
+  <data xml:space="preserve" name="JsonFiles">
+    <value>JSON report (*.json)|*.json</value>
+  </data>
+  <data xml:space="preserve" name="ReportExported">
+    <value>Report exported</value>
+  </data>
+  <data xml:space="preserve" name="ReadingHosts">
+    <value>Reading the system hosts file</value>
+  </data>
+  <data xml:space="preserve" name="AdminActive">
+    <value>Administrator access active</value>
+  </data>
+  <data xml:space="preserve" name="HostsNeedsApproval">
+    <value>Changes require administrator approval</value>
+  </data>
+  <data xml:space="preserve" name="CannotReadMappings">
+    <value>Could not read managed mappings</value>
+  </data>
+  <data xml:space="preserve" name="GitHubVerifiedCount">
+    <value>{0} verified GitHub services</value>
+  </data>
+  <data xml:space="preserve" name="ApplyAddressesPrompt">
+    <value>Apply the latest verified addresses for {0}</value>
+  </data>
+  <data xml:space="preserve" name="UpdateHosts">
+    <value>Update hosts</value>
+  </data>
+  <data xml:space="preserve" name="HostsUpToDate">
+    <value>Hosts is already up to date</value>
+  </data>
+  <data xml:space="preserve" name="MappingsUpdated">
+    <value>{0} hosts mappings updated</value>
+  </data>
+  <data xml:space="preserve" name="RemoveAllPrompt">
+    <value>Remove every Envo-managed entry from hosts</value>
+  </data>
+  <data xml:space="preserve" name="RemoveMappings">
+    <value>Remove managed mappings</value>
+  </data>
+  <data xml:space="preserve" name="MappingsCleared">
+    <value>Envo mappings removed</value>
+  </data>
+  <data xml:space="preserve" name="MappingsRemoved">
+    <value>{0} hosts mappings removed</value>
+  </data>
+  <data xml:space="preserve" name="UpdatingHosts">
+    <value>Updating hosts</value>
+  </data>
+  <data xml:space="preserve" name="AdminCanceled">
+    <value>Administrator approval canceled</value>
+  </data>
+  <data xml:space="preserve" name="AdminAutoApplyHelp">
+    <value>Verified hosts updates can run while this administrator session stays open</value>
+  </data>
+  <data xml:space="preserve" name="AutoApplyNeedsAdmin">
+    <value>Automatic hosts updates require an administrator session</value>
+  </data>
+  <data xml:space="preserve" name="SettingsSaved">
+    <value>Settings saved</value>
+  </data>
+  <data xml:space="preserve" name="NumberRange">
+    <value>{0} must be between {1} and {2}</value>
+  </data>
+  <data xml:space="preserve" name="TextFiles">
+    <value>Text files (*.txt)|*.txt|All files (*.*)|*.*</value>
+  </data>
+  <data xml:space="preserve" name="ReadFileError">
+    <value>Could not read {0}</value>
+  </data>
+  <data xml:space="preserve" name="StartingScan">
+    <value>Starting {0} scan</value>
+  </data>
+  <data xml:space="preserve" name="ScanCanceled">
+    <value>Scan canceled</value>
+  </data>
+  <data xml:space="preserve" name="TargetCanceled">
+    <value>{0} scan canceled</value>
+  </data>
+  <data xml:space="preserve" name="Discovering">
+    <value>Discovering {0} addresses</value>
+  </data>
+  <data xml:space="preserve" name="ScreeningIps">
+    <value>Screening {0} Cloudflare IPs</value>
+  </data>
+  <data xml:space="preserve" name="VerifyingCloudflare">
+    <value>Verifying HTTPS on {0} Cloudflare routes</value>
+  </data>
+  <data xml:space="preserve" name="MeasuringDownload">
+    <value>Measuring download speed on {0} routes</value>
+  </data>
+  <data xml:space="preserve" name="ConfirmingCloudflare">
+    <value>Confirming Cloudflare improvement  ·  Round {0}</value>
+  </data>
+  <data xml:space="preserve" name="MeasuringGitHub">
+    <value>Measuring GitHub services  ·  {0} complete</value>
+  </data>
+  <data xml:space="preserve" name="Measuring">
+    <value>Measuring {0}</value>
+  </data>
+  <data xml:space="preserve" name="ScanInProgress">
+    <value>Scan in progress</value>
+  </data>
+  <data xml:space="preserve" name="Scanning">
+    <value>Scanning {0}</value>
+  </data>
+  <data xml:space="preserve" name="ScanDue">
+    <value>Scheduled scan due</value>
+  </data>
+  <data xml:space="preserve" name="NextScanAt">
+    <value>Next scan at {0:t}</value>
+  </data>
+  <data xml:space="preserve" name="DownloadVia">
+    <value>{0:0.0} Mbps via {1}</value>
+  </data>
+  <data xml:space="preserve" name="DownloadRate">
+    <value>{0:0.0} Mbps</value>
+  </data>
+  <data xml:space="preserve" name="Completed">
+    <value>Completed</value>
+  </data>
+  <data xml:space="preserve" name="Failed">
+    <value>Failed</value>
+  </data>
+  <data xml:space="preserve" name="Canceled">
+    <value>Canceled</value>
+  </data>
+  <data xml:space="preserve" name="Reference">
+    <value>Reference {0}</value>
+  </data>
+  <data xml:space="preserve" name="PairedGain">
+    <value>Paired gain {0:+0.0;-0.0;0.0}%</value>
+  </data>
+  <data xml:space="preserve" name="SpeedHistory">
+    <value>Speed history</value>
+  </data>
+  <data xml:space="preserve" name="NoMeasurements">
+    <value>No measurements yet</value>
+  </data>
+  <data xml:space="preserve" name="HistoryTimestamp">
+    <value>MMM d  HH:mm</value>
+  </data>
+  <data xml:space="preserve" name="HistoryDay">
+    <value>MMM d</value>
+  </data>
+  <data xml:space="preserve" name="InvalidUrl">
+    <value>Use an HTTPS download URL with a DNS hostname</value>
+  </data>
+  <data xml:space="preserve" name="MissingRanges">
+    <value>The Cloudflare ranges file could not be opened</value>
+  </data>
+  <data xml:space="preserve" name="MissingGitHubHostname">
+    <value>Add at least one GitHub hostname for a custom scan</value>
+  </data>
+  <data xml:space="preserve" name="InvalidGitHubSeed">
+    <value>Enter GitHub seed addresses as hostname=IP</value>
+  </data>
+  <data xml:space="preserve" name="InvalidHostname">
+    <value>Invalid DNS hostname {0}</value>
+  </data>
+  <data xml:space="preserve" name="MissingEngine">
+    <value>The Envo engine is missing. Reinstall Envo or extract the entire ZIP</value>
+  </data>
+  <data xml:space="preserve" name="CannotStartEngine">
+    <value>Could not start the Envo engine</value>
+  </data>
+  <data xml:space="preserve" name="EngineExit">
+    <value>Envo engine exited with code {0}</value>
+  </data>
+  <data xml:space="preserve" name="StartAdminForHosts">
+    <value>Start Envo as administrator for scheduled hosts updates</value>
+  </data>
+  <data xml:space="preserve" name="ElevatedHostsFailed">
+    <value>The administrator process could not update hosts</value>
+  </data>
+  <data xml:space="preserve" name="CannotStartAdmin">
+    <value>Could not start Envo as administrator</value>
+  </data>
+  <data xml:space="preserve" name="InvalidAdminRequest">
+    <value>Invalid administrator hosts request</value>
+  </data>
+  <data xml:space="preserve" name="AlreadyElevated">
+    <value>Envo is already running as administrator. Open it from the notification area</value>
+  </data>
+  <data xml:space="preserve" name="InvalidReport">
+    <value>Could not read the Envo result</value>
+  </data>
+  <data xml:space="preserve" name="StartupFailed">
+    <value>Could not start Envo</value>
+  </data>
+  <data xml:space="preserve" name="ScanFailed">
+    <value>The scan failed</value>
+  </data>
+  <data xml:space="preserve" name="HostsFailed">
+    <value>Could not update hosts</value>
+  </data>
+  <data xml:space="preserve" name="SettingsFailed">
+    <value>Could not save settings</value>
+  </data>
+  <data xml:space="preserve" name="OpenFolderFailed">
+    <value>Could not open the data folder</value>
+  </data>
+  <data xml:space="preserve" name="ClipboardFailed">
+    <value>Could not copy to the clipboard</value>
+  </data>
+  <data xml:space="preserve" name="ExportFailed">
+    <value>Could not export the report</value>
+  </data>
+  <data xml:space="preserve" name="CopyDiagnostics">
+    <value>Copy details</value>
+  </data>
+  <data xml:space="preserve" name="DiagnosticsCopied">
+    <value>Diagnostic details copied</value>
+  </data>
+  <data xml:space="preserve" name="PermissionDenied">
+    <value>Access was denied</value>
+  </data>
+  <data xml:space="preserve" name="FileAccessFailed">
+    <value>Could not access a required file</value>
+  </data>
+  <data xml:space="preserve" name="NoVerifiedRoutes">
+    <value>No route passed verification</value>
+  </data>
+  <data xml:space="preserve" name="NetworkTimedOut">
+    <value>The connection timed out</value>
+  </data>
+  <data xml:space="preserve" name="TlsFailed">
+    <value>HTTPS certificate verification failed</value>
+  </data>
+  <data xml:space="preserve" name="DownloadFailed">
+    <value>No download completed successfully</value>
+  </data>
+  <data xml:space="preserve" name="OpenSshMissing">
+    <value>Enable the Windows OpenSSH Client optional feature</value>
+  </data>
+  <data xml:space="preserve" name="UnmanagedConflict">
+    <value>This hostname already has a mapping outside Envo’s hosts block</value>
+  </data>
+  <data xml:space="preserve" name="HostsLocked">
+    <value>The hosts file is in use</value>
+  </data>
+  <data xml:space="preserve" name="UnsupportedGitHubDomain">
+    <value>The hostname is outside the supported GitHub domains</value>
+  </data>
+  <data xml:space="preserve" name="NoGitHubAfterGist">
+    <value>No GitHub services remain after excluding Gist</value>
+  </data>
+  <data xml:space="preserve" name="UnselectedSeed">
+    <value>A seed entry refers to a hostname outside the selected scan</value>
+  </data>
+  <data xml:space="preserve" name="RouteVerificationFailed">
+    <value>Route verification failed</value>
+  </data>
+</root>

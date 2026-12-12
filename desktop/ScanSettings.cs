@@ -36,6 +36,7 @@ internal sealed record ScanSettings
     public bool StartWithWindows { get; init; }
     public bool AutoApply { get; init; }
     public string Theme { get; init; } = "System";
+    public string? Language { get; init; }
 
     public bool Scheduled(ScanTarget target) =>
         target == ScanTarget.Cloudflare ? ScheduleCloudflare : ScheduleGitHub;
@@ -54,14 +55,14 @@ internal sealed record ScanSettings
                     url.Scheme != "https" || url.HostNameType != UriHostNameType.Dns ||
                     url.UserInfo.Length != 0 || url.Fragment.Length != 0)
                 {
-                    throw new ArgumentException("Use an HTTPS download URL with a DNS hostname");
+                    throw new LocalizedError("InvalidUrl");
                 }
                 Add("--url", CloudflareUrl);
             }
             if (CloudflareRanges.Length > 0)
             {
                 if (!File.Exists(CloudflareRanges))
-                    throw new ArgumentException("The Cloudflare ranges file could not be opened");
+                    throw new LocalizedError("MissingRanges");
                 Add("--ranges", CloudflareRanges);
             }
             Add("--concurrency", CloudflareConcurrency);
@@ -90,7 +91,7 @@ internal sealed record ScanSettings
                 args.Add("--no-doh");
             var domains = Tokens(GitHubDomains).Select(Hostname).Distinct().ToArray();
             if (Scope == GitHubScope.Custom && domains.Length == 0)
-                throw new ArgumentException("Add at least one GitHub hostname for a custom scan");
+                throw new LocalizedError("MissingGitHubHostname");
             if (Scope == GitHubScope.Core)
                 domains = CoreDomains.Concat(domains).Distinct().ToArray();
             if (Scope == GitHubScope.All)
@@ -98,9 +99,9 @@ internal sealed record ScanSettings
             foreach (string domain in domains) Add("--domain", domain);
             foreach (string raw in Tokens(GitHubSeeds))
             {
-                var fields = raw.Split('=', 2);
+                var fields = raw.Replace('＝', '=').Split('=', 2);
                 if (fields.Length != 2 || !IPAddress.TryParse(fields[1], out var ip))
-                    throw new ArgumentException("Enter GitHub seed addresses as hostname=IP");
+                    throw new LocalizedError("InvalidGitHubSeed");
                 Add("--seed", $"{Hostname(fields[0])}={ip}");
             }
         }
@@ -122,13 +123,13 @@ internal sealed record ScanSettings
                 label.StartsWith('-') || label.EndsWith('-') ||
                 label.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '-')))
         {
-            throw new ArgumentException($"Invalid DNS hostname {value}");
+            throw new LocalizedError("InvalidHostname", value);
         }
         return value.ToLowerInvariant();
     }
 
     private static string[] Tokens(string value) =>
-        value.Split([',', ' ', '\r', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries);
+        value.Split([',', '，', '、', ';', '；', ' ', '　', '\r', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries);
 
     private static string Family(string value) =>
         value is "ipv4" or "ipv6" or "dual" ? value : "ipv4";

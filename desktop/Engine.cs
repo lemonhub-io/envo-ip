@@ -17,7 +17,7 @@ internal sealed class Engine
         IEnumerable<string> args, CancellationToken cancellation, IProgress<string>? progress = null)
     {
         if (!File.Exists(executable))
-            throw new FileNotFoundException("The Envo engine is missing. Reinstall Envo or extract the entire ZIP");
+            throw new LocalizedError("MissingEngine");
         using var process = new Process
         {
             StartInfo = new ProcessStartInfo(executable)
@@ -37,7 +37,7 @@ internal sealed class Engine
             process.StartInfo.Environment["ENVO_DESKTOP_PROGRESS"] = "1";
 
         cancellation.ThrowIfCancellationRequested();
-        if (!process.Start()) throw new IOException("Could not start the Envo engine");
+        if (!process.Start()) throw new LocalizedError("CannotStartEngine");
         using var stop = cancellation.Register(() =>
         {
             try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
@@ -50,7 +50,7 @@ internal sealed class Engine
         await Task.WhenAll(output, errors).ConfigureAwait(false);
         cancellation.ThrowIfCancellationRequested();
         if (process.ExitCode != 0)
-            throw new IOException(errors.Result.Trim() is { Length: > 0 } error ? error : $"Envo exited with code {process.ExitCode}");
+            throw new EngineFailure(process.ExitCode, errors.Result.Trim());
         return output.Result;
 
         async Task<string> ReadErrorsAsync()
@@ -90,12 +90,12 @@ internal sealed class Engine
             return;
         }
         if (!allowPrompt)
-            throw new InvalidOperationException("Start Envo as administrator for scheduled hosts updates");
+            throw new LocalizedError("StartAdminForHosts");
 
-        using var elevated = StartElevated(["--hosts-elevated", .. args]);
+        using var elevated = StartElevated(["--hosts-elevated", Localization.Language, .. args]);
         await elevated.WaitForExitAsync();
         if (elevated.ExitCode != 0)
-            throw new IOException("The administrator process could not update hosts");
+            throw new LocalizedError("ElevatedHostsFailed");
     }
 
     public static bool ValidElevatedArguments(string[] args)
@@ -126,7 +126,7 @@ internal sealed class Engine
             WorkingDirectory = AppContext.BaseDirectory
         };
         foreach (var arg in args) launch.ArgumentList.Add(arg);
-        return Process.Start(launch) ?? throw new IOException("Could not start Envo as administrator");
+        return Process.Start(launch) ?? throw new LocalizedError("CannotStartAdmin");
     }
 
     public static void SetSignIn(bool enabled)

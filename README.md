@@ -1,10 +1,14 @@
 # Envo
 
+[简体中文](README.zh-CN.md)
+
 Envo measures Cloudflare and GitHub service IPs from the network where it runs and confirms whether a candidate is worth switching to.
 
 ## Windows desktop
 
 Download the x64 installer or portable ZIP from [Envo releases](https://github.com/lemonhub-io/envo/releases). The packages include the Rust engine and .NET runtime for Windows 11 x64. Extract the entire ZIP to a permanent folder if using the portable client. GitHub SSH verification uses the Windows OpenSSH Client optional feature.
+
+The installer and desktop interface support English and Simplified Chinese. Choose a language under **Settings → Preferences** and select **Save settings** to switch immediately. The installer supplies the initial language for a new installation. The portable client defaults to the Windows display language.
 
 - **Overview** shows the last verified routes, throughput history, and recent scans.
 - **Cloudflare and GitHub** offer independent scans, filters, IP copying, JSON export, and verified hosts updates. Adaptive Cloudflare scans reuse learned routing history. GitHub defaults to core services and skips Gist. Settings offer all services or custom hostnames.

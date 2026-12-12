@@ -1,11 +1,14 @@
-#ifndef AppVersion
-  #define AppVersion "0.5.0"
+﻿#ifndef AppVersion
+  #define AppVersion "0.5.1"
 #endif
 #ifndef Package
   #error Package is required
 #endif
 #ifndef Destination
   #error Destination is required
+#endif
+#ifndef ChineseMessages
+  #error ChineseMessages is required
 #endif
 
 [Setup]
@@ -28,14 +31,25 @@ ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=lowest
 CloseApplications=yes
 
+[Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "chinesesimplified"; MessagesFile: "{#ChineseMessages}"
+
+[CustomMessages]
+english.LaunchEnvo=Launch Envo
+chinesesimplified.LaunchEnvo=启动 Envo
+
 [Files]
 Source: "{#Package}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Registry]
+Root: HKCU; Subkey: "Software\Envo"; ValueType: string; ValueName: "InstallerLanguage"; ValueData: "{language}"; Flags: uninsdeletevalue uninsdeletekeyifempty
 
 [Icons]
 Name: "{userprograms}\Envo"; Filename: "{app}\Envo.exe"
 
 [Run]
-Filename: "{app}\Envo.exe"; Description: "Launch Envo"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Envo.exe"; Description: "{cm:LaunchEnvo}"; Flags: nowait postinstall skipifsilent
 
 [Code]
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);

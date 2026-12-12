@@ -9,6 +9,16 @@ namespace Envo;
 
 public partial class MainWindow
 {
+    private void ApplyWindowLanguage()
+    {
+        Language = System.Windows.Markup.XmlLanguage.GetLanguage(Localization.Language);
+        foreach (System.Windows.Forms.ToolStripItem item in tray.ContextMenuStrip!.Items)
+            if (item.Name.Length != 0) item.Text = Text(item.Name);
+        RenderPageHeader();
+        Render();
+        UpdateStatus();
+    }
+
     private void PopulateSettings()
     {
         ScheduleCloudflare.IsChecked = settings.ScheduleCloudflare;
@@ -17,9 +27,7 @@ public partial class MainWindow
         KeepInTray.IsChecked = settings.KeepInTray;
         StartWithWindows.IsChecked = settings.StartWithWindows;
         AutoApply.IsChecked = settings.AutoApply;
-        AdminHelp.Text = administrator
-            ? "Verified hosts updates can run while this administrator session stays open"
-            : "Automatic hosts updates require an administrator session";
+        RenderAdminHelp();
         CloudflareUrl.Text = settings.CloudflareUrl;
         CloudflareRanges.Text = settings.CloudflareRanges;
         CloudflareFamily.SelectedIndex = FamilyIndex(settings.CloudflareFamily);
@@ -35,11 +43,18 @@ public partial class MainWindow
         ExcludeGist.IsChecked = settings.ExcludeGist;
         UseDoh.IsChecked = settings.UseDoh;
         ThemeChoice.SelectedIndex = settings.Theme switch { "Light" => 1, "Dark" => 2, _ => 0 };
+        LanguageChoice.SelectedIndex = (settings.Language ?? InitialPreference) switch
+        {
+            "zh-CN" => 1, "en-US" => 2, _ => 0
+        };
         MinimumGain.Text = settings.MinimumGain.ToString(CultureInfo.InvariantCulture);
 
         static int FamilyIndex(string family) => family switch { "ipv6" => 1, "dual" => 2, _ => 0 };
         static string Format(int? value) => value?.ToString(CultureInfo.InvariantCulture) ?? "";
     }
+
+    private void RenderAdminHelp() =>
+        AdminHelp.Text = Text(administrator ? "AdminAutoApplyHelp" : "AutoApplyNeedsAdmin");
 
     private bool SaveSettings()
     {
@@ -49,26 +64,27 @@ public partial class MainWindow
             {
                 ScheduleCloudflare = ScheduleCloudflare.IsChecked == true,
                 ScheduleGitHub = ScheduleGitHub.IsChecked == true,
-                IntervalMinutes = Integer(ScheduleInterval, "Schedule interval", 1, 10080)!.Value,
+                IntervalMinutes = Integer(ScheduleInterval, "IntervalMinutes", 1, 10080)!.Value,
                 KeepInTray = KeepInTray.IsChecked == true,
                 StartWithWindows = StartWithWindows.IsChecked == true,
                 AutoApply = AutoApply.IsChecked == true,
                 CloudflareUrl = CloudflareUrl.Text.Trim(),
                 CloudflareRanges = CloudflareRanges.Text.Trim(),
-                CloudflareFamily = Choice(CloudflareFamily, "ipv4", tag: true),
+                CloudflareFamily = Choice(CloudflareFamily, "ipv4"),
                 Depth = (ScanDepth)Math.Max(0, CloudflareDepth.SelectedIndex),
-                CloudflareSamples = Integer(CloudflareSamples, "Cloudflare sample limit", 1, 16384, optional: true),
-                CloudflareConcurrency = Integer(CloudflareConcurrency, "Cloudflare TCP concurrency", 1, 256, optional: true),
-                CloudflareDownloadMiB = Integer(CloudflarePayload, "Cloudflare download size", 1, 64, optional: true),
+                CloudflareSamples = Integer(CloudflareSamples, "CloudflareSampleLimit", 1, 16384, optional: true),
+                CloudflareConcurrency = Integer(CloudflareConcurrency, "CloudflareConcurrency", 1, 256, optional: true),
+                CloudflareDownloadMiB = Integer(CloudflarePayload, "CloudflareDownloadMiB", 1, 64, optional: true),
                 Scope = (GitHubScope)Math.Max(0, GitHubScopeChoice.SelectedIndex),
-                GitHubFamily = Choice(GitHubFamily, "ipv4", tag: true),
+                GitHubFamily = Choice(GitHubFamily, "ipv4"),
                 GitHubDomains = GitHubDomains.Text.Trim(),
                 GitHubSeeds = GitHubSeeds.Text.Trim(),
-                GitHubCandidates = Integer(GitHubCandidates, "GitHub candidates", 2, 256, optional: true),
+                GitHubCandidates = Integer(GitHubCandidates, "GitHubCandidates", 2, 256, optional: true),
                 ExcludeGist = ExcludeGist.IsChecked == true,
                 UseDoh = UseDoh.IsChecked == true,
                 Theme = Choice(ThemeChoice, "System"),
-                MinimumGain = Integer(MinimumGain, "Minimum paired gain", 0, 99)!.Value
+                Language = Choice(LanguageChoice, "System"),
+                MinimumGain = Integer(MinimumGain, "MinimumGain", 0, 99)!.Value
             };
             foreach (var target in Enum.GetValues<ScanTarget>())
                 updated.Arguments(target, store.ReportPath(target), updated.Depth);
@@ -81,35 +97,40 @@ public partial class MainWindow
                 throw;
             }
             settings = updated;
+            if (Select(settings.Language))
+            {
+                ApplyWindowLanguage();
+                RenderAdminHelp();
+            }
             Palette.Apply(settings.Theme);
             tray.Visible = settings.KeepInTray || AnyScheduled || settings.StartWithWindows;
             UpdateStatus();
             ArmSchedule();
-            Notice("Settings saved");
+            Notice(Text("SettingsSaved"));
             return true;
         }
         catch (Exception error)
         {
-            Notice(error.Message, error: true);
+            NoticeFailure(error, "SettingsFailed");
             return false;
         }
 
-        static int? Integer(TextBox box, string name, int min, int max, bool optional = false)
+        static int? Integer(TextBox box, string label, int min, int max, bool optional = false)
         {
-            string value = box.Text.Trim();
+            string value = box.Text.Trim().Normalize(System.Text.NormalizationForm.FormKC);
             if (optional && value.Length == 0) return null;
             if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int number) || number < min || number > max)
-                throw new ArgumentException($"{name} must be between {min} and {max}");
+                throw new LocalizedError("NumberRange", Text(label), min, max);
             return number;
         }
 
-        static string Choice(ComboBox box, string fallback, bool tag = false) =>
-            box.SelectedItem is ComboBoxItem item ? (tag ? item.Tag : item.Content) as string ?? fallback : fallback;
+        static string Choice(ComboBox box, string fallback) =>
+            box.SelectedItem is ComboBoxItem { Tag: string tag } ? tag : fallback;
     }
 
     private void BrowseRanges(object sender, RoutedEventArgs args)
     {
-        var dialog = new OpenFileDialog { Filter = "Text files (*.txt)|*.txt|All files (*.*)|*.*" };
+        var dialog = new OpenFileDialog { Title = Text("CustomRanges"), Filter = Text("TextFiles") };
         if (dialog.ShowDialog(this) == true) CloudflareRanges.Text = dialog.FileName;
     }
 
@@ -119,7 +140,7 @@ public partial class MainWindow
         {
             using var process = Process.Start(new ProcessStartInfo(store.DirectoryPath) { UseShellExecute = true });
         }
-        catch (Exception error) { Notice(error.Message, error: true); }
+        catch (Exception error) { NoticeFailure(error, "OpenFolderFailed"); }
     }
 
     private async void RestartElevated(object sender, RoutedEventArgs args)
@@ -131,12 +152,12 @@ public partial class MainWindow
         }
         catch (Win32Exception error) when (error.NativeErrorCode == 1223)
         {
-            Notice("Administrator approval canceled");
+            Notice(Text("AdminCanceled"));
             return;
         }
         catch (Exception error)
         {
-            Notice(error.Message, error: true);
+            NoticeFailure(error, "CannotStartAdmin");
             return;
         }
         await ExitAsync();

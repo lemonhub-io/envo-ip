@@ -41,8 +41,10 @@ jobs:
             printf '%s\n\n' 'Envo for Windows 11 x64 with a native desktop interface and the bundled Rust engine.'
             printf '%s\n' '- Cloudflare and GitHub route scans, verified IP rankings, history, and JSON export'
             printf '%s\n' '- Tray scheduling, optional launch at sign-in, and administrator-controlled hosts management'
+            printf '%s\n' '- Simplified Chinese installer and desktop interface with instant language switching'
             printf '%s\n\n' '- Light, dark, and system appearance'
             printf '%s\n\n' 'Use the installer for a Start menu shortcut or extract the complete portable ZIP. The installer is unsigned.'
+            printf '%s\n\n' '安装程序和客户端均支持简体中文。在设置的偏好设置中选择语言并保存，即可立即切换。'
             printf '[Windows build and installation check](https://github.com/%s/actions/runs/%s)\n' "$GITHUB_REPOSITORY" "$BUILD_RUN"
           } > release-notes.md
           gh release create "windows-v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$revision" \

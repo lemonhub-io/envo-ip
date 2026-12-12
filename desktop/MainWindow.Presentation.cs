@@ -29,19 +29,25 @@ public partial class MainWindow
         NavGitHub.IsChecked = page == "GitHub";
         NavHosts.IsChecked = page == "Hosts";
         NavSettings.IsChecked = page == "Settings";
-        (PageTitle.Text, PageSubtitle.Text, RunButton.Content) = page switch
-        {
-            "Cloudflare" => ("Cloudflare routes", "Compare verified edge routes from this network", "Run scan"),
-            "GitHub" => ("GitHub routes", "Find a verified address for each GitHub service", "Run scan"),
-            "Hosts" => ("Hosts", "Review or remove addresses applied by Envo", "Refresh"),
-            "Settings" => ("Settings", "Configure scans, automation and appearance", "Save settings"),
-            _ => ("Network overview", "Measure and improve the routes from this PC", "Run scans")
-        };
+        RenderPageHeader();
         if (!Busy) Notice("");
         PageScroll.ScrollToTop();
         RouteFilter.Clear();
         Render();
         if (page == "Hosts") _ = LoadHostsAsync();
+    }
+
+    private void RenderPageHeader()
+    {
+        var (title, subtitle, action) = page switch
+        {
+            "Cloudflare" => ("CloudflareRoutes", "CloudflareSubtitle", "RunScan"),
+            "GitHub" => ("GitHubRoutes", "GitHubSubtitle", "RunScan"),
+            "Hosts" => ("Hosts", "HostsSubtitle", "Refresh"),
+            "Settings" => ("Settings", "SettingsSubtitle", "SaveSettings"),
+            _ => ("NetworkOverview", "OverviewSubtitle", "RunScans")
+        };
+        (PageTitle.Text, PageSubtitle.Text, RunButton.Content) = (Text(title), Text(subtitle), Text(action));
     }
 
     private void Render()
@@ -56,23 +62,23 @@ public partial class MainWindow
         if (cloudflare is { } cf)
         {
             var selected = cf.Selected;
-            HeroValue.Text = $"{selected.DownloadMbps:0.0}";
+            HeroValue.Text = selected.DownloadMbps.ToString("0.0", Culture);
             HeroUnit.Visibility = Visibility.Visible;
             string pop = selected.Colos.Length > 0 ? $"  ·  {string.Join(", ", selected.Colos)}" : "";
             HeroDetail.Text = $"{selected.Ip}{pop}";
-            HeroUpdate.Text = $"Measured {LocalStore.Timestamp(cf.MeasuredAtUnix).LocalDateTime:g}";
-            CloudflareOverview.Text = $"{selected.HttpsLatencyMs:0} ms HTTPS";
-            CloudflareOverviewDetail.Text = $"{cf.HttpsVerified:N0} verified of {cf.Candidates:N0} candidates";
+            HeroUpdate.Text = Text("MeasuredAt", LocalStore.Timestamp(cf.MeasuredAtUnix).LocalDateTime);
+            CloudflareOverview.Text = Text("HttpsLatency", selected.HttpsLatencyMs);
+            CloudflareOverviewDetail.Text = Text("VerifiedCandidates", cf.HttpsVerified, cf.Candidates);
         }
         else HeroUnit.Visibility = Visibility.Collapsed;
 
         if (github is { } gh)
         {
             var confirmed = gh.Routes.Where(route => route.SelectedIp is not null).ToArray();
-            GitHubOverview.Text = $"{confirmed.Length} / {gh.Routes.Length} verified";
+            GitHubOverview.Text = Text("VerifiedFraction", confirmed.Length, gh.Routes.Length);
             int improved = confirmed.Count(route => route.Decision == "confirmed_gain");
             int fallback = confirmed.Count(route => route.Decision is "verified_fallback" or "reference_unreliable");
-            GitHubOverviewDetail.Text = $"{improved} faster  ·  {fallback} verified fallback";
+            GitHubOverviewDetail.Text = Text("FasterAndFallback", improved, fallback);
         }
 
         Trend.Update(recent);
@@ -87,7 +93,8 @@ public partial class MainWindow
     private void RenderActivityDetail()
     {
         var record = ActivityGrid.SelectedItem as RunRecord;
-        ActivityDetail.Text = record?.Detail ?? "";
+        ActivityDetail.Text = record?.Summary ?? "";
+        ActivityDetail.ToolTip = record?.Diagnostic;
         ActivityDetail.Visibility = Visible(record is not null);
     }
 
@@ -96,27 +103,27 @@ public partial class MainWindow
         if (page is not ("Cloudflare" or "GitHub")) return;
         bool isCloudflare = page == "Cloudflare";
         RouteNameColumn.Visibility = Visible(!isCloudflare);
-        RouteNameColumn.Header = "Service hostname";
-        RouteAddressColumn.Header = isCloudflare ? "IP address" : "Selected IP";
+        RouteNameColumn.Header = Text("ServiceHostname");
+        RouteAddressColumn.Header = Text(isCloudflare ? "IpAddress" : "SelectedIp");
         RouteLocationColumn.Visibility = Visible(isCloudflare);
         FullScanButton.Visibility = Visible(isCloudflare);
         routeRows = [];
         if (isCloudflare && cloudflare is { } cf)
         {
             var picked = cf.Selected;
-            RouteHeadline.Text = $"{picked.DownloadMbps:0.0} Mbps  ·  {picked.Ip}";
+            RouteHeadline.Text = Text("DownloadVia", picked.DownloadMbps, picked.Ip);
             string screening = cf.Screening.Mode switch
             {
-                "history" => $"Adaptive screening  ·  {cf.Screening.Skipped:N0} subnets deferred",
-                "recovery" => "Broad screening after adaptive fallback",
-                _ => $"{cf.Candidates:N0} sampled IPs"
+                "history" => Text("AdaptiveScreening", cf.Screening.Skipped),
+                "recovery" => Text("ScreeningRecovery"),
+                _ => Text("SampledIps", cf.Candidates)
             };
-            RouteSummary.Text = $"{screening}  ·  {cf.HttpsVerified:N0} HTTPS verified  ·  {cf.ElapsedMs / 1000:0.0} s  ·  {new Uri(cf.Origin).IdnHost}";
+            RouteSummary.Text = string.Join("  ·  ", screening, Text("HttpsVerified", cf.HttpsVerified), Text("Seconds", cf.ElapsedMs / 1000), new Uri(cf.Origin).IdnHost);
             routeRows = cf.Results.Select(row => new RouteRow(
                 row.Ip, row.Ip, row.DownloadMbps, row.HttpsLatencyMs,
                 row.Colos.Length > 0 ? string.Join(", ", row.Colos) : "—",
-                row.Ip == cf.SelectedIp ? "Selected" : row.Ip == cf.BestIp ? "Fastest measured" : "Verified",
-                $"{row.TcpLatencyMs:0} ms TCP  ·  {row.TtfbMs:0} ms first byte  ·  {row.DownloadSuccesses}/{row.DownloadAttempts} downloads",
+                Text(row.Ip == cf.SelectedIp ? "Selected" : row.Ip == cf.BestIp ? "FastestMeasured" : "Verified"),
+                Text("CloudflareRouteDetail", row.TcpLatencyMs, row.TtfbMs, row.DownloadSuccesses, row.DownloadAttempts),
                 row.Ip == cf.SelectedIp ? cf.Selection.ReferenceIp : null,
                 row.Ip == cf.SelectedIp ? cf.Selection.MedianPairedGainPercent : null,
                 row.Ip == cf.SelectedIp)).ToArray();
@@ -124,30 +131,30 @@ public partial class MainWindow
         else if (!isCloudflare && github is { } gh)
         {
             int verified = gh.Routes.Count(row => row.SelectedIp is not null);
-            RouteHeadline.Text = $"{verified} of {gh.Routes.Length} services verified";
-            RouteSummary.Text = $"{gh.ElapsedMs / 1000:0.0} s  ·  {LocalStore.Timestamp(gh.MeasuredAtUnix).LocalDateTime:g}";
-            if (gh.MetaError is not null) RouteSummary.Text += "  ·  GitHub Meta unavailable";
+            RouteHeadline.Text = Text("GitHubVerified", verified, gh.Routes.Length);
+            RouteSummary.Text = string.Join("  ·  ", Text("Seconds", gh.ElapsedMs / 1000), Text("MeasuredAt", LocalStore.Timestamp(gh.MeasuredAtUnix).LocalDateTime));
+            if (gh.MetaError is not null) RouteSummary.Text += "  ·  " + Text("MissingGitHubMeta");
             routeRows = gh.Routes.Select(row => new RouteRow(
                 row.Domain, row.SelectedIp ?? "—", row.SelectedMbps, row.SelectedMs, "",
                 Decision(row.Decision, row.SelectedIp),
-                string.Join("  ·  ", new[] { $"{row.Verified}/{row.Candidates} IPs verified", row.FirstError }.Where(text => text is not null)),
-                row.ReferenceIp, row.PairedGainPercent, row.HostsEligible)).ToArray();
+                Text("GitHubRouteCount", row.Verified, row.Candidates),
+                row.ReferenceIp, row.PairedGainPercent, row.HostsEligible, row.FirstError)).ToArray();
         }
         else
         {
-            RouteHeadline.Text = "Ready to measure";
-            RouteSummary.Text = isCloudflare ? "Rank addresses by throughput and paired confirmation" : "Check HTTPS, Git, content delivery and SSH routes";
+            RouteHeadline.Text = Text("ReadyToMeasure");
+            RouteSummary.Text = Text(isCloudflare ? "CloudflareRankHelp" : "GitHubRankHelp");
         }
         UpdateRouteFilter();
     }
 
-    private static string Decision(string decision, string? address) => decision switch
+    private static string Decision(string decision, string? address) => Text(decision switch
     {
-        "confirmed_gain" => "Faster route",
-        "verified_fallback" or "reference_unreliable" => "Verified fallback",
-        "ssh22_compatibility" => "SSH guard",
-        _ => address is null ? "Unavailable" : "Reference kept"
-    };
+        "confirmed_gain" => "FasterRoute",
+        "verified_fallback" or "reference_unreliable" => "VerifiedFallback",
+        "ssh22_compatibility" => "SshGuard",
+        _ => address is null ? "Unavailable" : "ReferenceKept"
+    });
 
     private void FilterChanged(object sender, TextChangedEventArgs args)
     {
@@ -165,17 +172,19 @@ public partial class MainWindow
             row.State.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToArray();
         RoutesGrid.ItemsSource = visible;
         RoutesGrid.SelectedItem = visible.FirstOrDefault(row => row.Name == prior?.Name)
-            ?? visible.FirstOrDefault(row => row.State == "Selected") ?? visible.FirstOrDefault();
+            ?? visible.FirstOrDefault(row => page == "Cloudflare" && row.Address == cloudflare?.SelectedIp) ?? visible.FirstOrDefault();
         RoutesGrid.Visibility = Visible(visible.Length > 0);
         RoutesEmpty.Visibility = Visible(visible.Length == 0);
-        RoutesEmpty.Text = routeRows.Length > 0 ? "No matching routes" : "Run a scan to see results";
+        RoutesEmpty.Text = Text(routeRows.Length > 0 ? "NoMatchingRoutes" : "ScanToSeeResults");
         UpdateActions();
     }
 
     private void SelectedRouteChanged(object sender, SelectionChangedEventArgs args)
     {
         if (!ready) return;
-        RouteDetail.Text = (RoutesGrid.SelectedItem as RouteRow)?.DetailText ?? "";
+        var route = RoutesGrid.SelectedItem as RouteRow;
+        RouteDetail.Text = route?.DetailText ?? "";
+        RouteDetail.ToolTip = route?.Diagnostic;
         UpdateActions();
     }
 
@@ -200,9 +209,9 @@ public partial class MainWindow
         try
         {
             Clipboard.SetText(route.Address);
-            Notice("IP address copied");
+            Notice(Text("IpCopied"));
         }
-        catch (Exception error) { Notice(error.Message, error: true); }
+        catch (Exception error) { NoticeFailure(error, "ClipboardFailed"); }
     }
 
     private void ExportReport(object sender, RoutedEventArgs args)
@@ -210,16 +219,17 @@ public partial class MainWindow
         var target = page == "Cloudflare" ? ScanTarget.Cloudflare : ScanTarget.GitHub;
         var dialog = new SaveFileDialog
         {
-            Filter = "JSON report (*.json)|*.json",
+            Title = Text("ExportJson"),
+            Filter = Text("JsonFiles"),
             FileName = $"envo-{target.ToString().ToLowerInvariant()}.json"
         };
         if (dialog.ShowDialog(this) != true) return;
         try
         {
             File.Copy(store.ReportPath(target), dialog.FileName, overwrite: true);
-            Notice("Report exported");
+            Notice(Text("ReportExported"));
         }
-        catch (Exception error) { Notice(error.Message, error: true); }
+        catch (Exception error) { NoticeFailure(error, "ExportFailed"); }
     }
 
     private static Visibility Visible(bool value) => value ? Visibility.Visible : Visibility.Collapsed;

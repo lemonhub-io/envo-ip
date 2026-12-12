@@ -20,7 +20,7 @@ public sealed class TrendChart : FrameworkElement
     private static readonly Brush Grid = Brush("#42E1EBFF");
     private static readonly Pen GridPen = new(Grid, 1);
     private static readonly Pen LinePen = new(Line, 2.5) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
-    private static readonly Typeface Typeface = new("Segoe UI");
+    private static readonly Typeface Typeface = new("Segoe UI, Microsoft YaHei UI");
     private (double Rate, DateTimeOffset At)[] values = [];
 
     internal void Update(IEnumerable<RunRecord> runs)
@@ -40,8 +40,8 @@ public sealed class TrendChart : FrameworkElement
         }
         if (values.Length == 0)
         {
-            DrawText("Speed history", left, 0);
-            DrawText("No measurements yet", left, bottom + 7);
+            DrawText(Text("SpeedHistory"), left, 0);
+            DrawText(Text("NoMeasurements"), left, bottom + 7);
             return;
         }
 
@@ -64,14 +64,14 @@ public sealed class TrendChart : FrameworkElement
                 drawing.DrawLine(LinePen, points[index - 1], points[index]);
         }
         drawing.DrawEllipse(Brushes.White, null, points[^1], 4.5, 4.5);
-        DrawText("Speed history", left, 0);
-        DrawText(values[0].At.ToString("MMM d", CultureInfo.CurrentCulture), left, bottom + 7);
+        DrawText(Text("SpeedHistory"), left, 0);
+        DrawText(values[0].At.ToString(Text("HistoryDay"), Culture), left, bottom + 7);
         if (values.Length > 1)
-            DrawText(values[^1].At.ToString("MMM d", CultureInfo.CurrentCulture), right, bottom + 7, alignRight: true);
+            DrawText(values[^1].At.ToString(Text("HistoryDay"), Culture), right, bottom + 7, alignRight: true);
 
         void DrawText(string text, double x, double y, bool alignRight = false)
         {
-            var formatted = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+            var formatted = new FormattedText(text, Culture, FlowDirection.LeftToRight,
                 Typeface, 11, Line, VisualTreeHelper.GetDpi(this).PixelsPerDip);
             drawing.DrawText(formatted, new Point(alignRight ? x - formatted.Width : x, y));
         }

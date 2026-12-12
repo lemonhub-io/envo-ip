@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace Envo;
 
@@ -30,21 +31,23 @@ public partial class MainWindow
     {
         if (hostsReadActive) return;
         hostsReadActive = true;
-        HostsStatus.Text = "Reading the system hosts file";
+        HostsStatus.Text = Text("ReadingHosts");
         UpdateActions();
         try
         {
             mappings = await engine.ListHostsAsync();
             HostsGrid.ItemsSource = mappings;
-            HostsStatus.Text = administrator ? "Administrator access active" : "Changes require administrator approval";
-            HostsEmpty.Text = "No Envo mappings";
+            HostsStatus.ToolTip = null;
+            HostsStatus.Text = Text(administrator ? "AdminActive" : "HostsNeedsApproval");
+            HostsEmpty.Text = Text("NoMappings");
         }
         catch (Exception error)
         {
             mappings = [];
             HostsGrid.ItemsSource = mappings;
-            HostsStatus.Text = error.Message;
-            HostsEmpty.Text = "Could not read managed mappings";
+            HostsStatus.Text = Explain(error, "CannotReadMappings");
+            HostsStatus.ToolTip = error.Message;
+            HostsEmpty.Text = Text("CannotReadMappings");
         }
         finally
         {
@@ -62,14 +65,13 @@ public partial class MainWindow
         var target = page == "Cloudflare" ? ScanTarget.Cloudflare : ScanTarget.GitHub;
         var proposed = ProposedMappings(target);
         if (proposed.Length == 0) return;
-        string summary = proposed.Length == 1 ? proposed[0].Hostname : $"{proposed.Length} verified GitHub services";
-        if (MessageBox.Show(this, $"Apply the latest verified addresses for {summary}?",
-            "Update hosts", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        string summary = proposed.Length == 1 ? proposed[0].Hostname : Text("GitHubVerifiedCount", proposed.Length);
+        if (!ConfirmHosts(Text("UpdateHosts"), Text("ApplyAddressesPrompt", summary), Text("ApplyToHosts"))) return;
 
         await EditHostsAsync(async () =>
         {
             int changed = await ApplyMappingsAsync(proposed, allowPrompt: true, CancellationToken.None);
-            return changed == 0 ? "Hosts is already up to date" : $"{changed} hosts mappings updated";
+            return changed == 0 ? Text("HostsUpToDate") : Text("MappingsUpdated", changed);
         });
     }
 
@@ -81,15 +83,38 @@ public partial class MainWindow
 
     private async void ClearAll(object sender, RoutedEventArgs args)
     {
-        if (mappings.Length > 0 && MessageBox.Show(this, "Remove every Envo-managed entry from hosts?",
-            "Remove managed mappings", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+        if (mappings.Length > 0 && ConfirmHosts(Text("RemoveMappings"), Text("RemoveAllPrompt"), Text("RemoveAll")))
             await ClearMappingsAsync([]);
+    }
+
+    private bool ConfirmHosts(string title, string message, string action)
+    {
+        var dialog = new Window
+        {
+            Owner = this, Title = title, Language = Language, FontFamily = FontFamily, FontSize = FontSize,
+            ShowInTaskbar = false, ResizeMode = ResizeMode.NoResize, Width = 420,
+            SizeToContent = SizeToContent.Height, WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+        dialog.SetResourceReference(BackgroundProperty, "Surface");
+        dialog.SetResourceReference(ForegroundProperty, "Text");
+        var cancel = new Button { Content = Text("Cancel"), IsCancel = true, Margin = new Thickness(0, 0, 8, 0) };
+        var confirm = new Button { Content = action, Style = (Style)FindResource("Primary") };
+        confirm.Click += (_, _) => dialog.DialogResult = true;
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        actions.Children.Add(cancel);
+        actions.Children.Add(confirm);
+        var content = new StackPanel { Margin = new Thickness(20) };
+        content.Children.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 16) });
+        content.Children.Add(actions);
+        dialog.Content = content;
+        dialog.Loaded += (_, _) => cancel.Focus();
+        return dialog.ShowDialog() == true;
     }
 
     private Task ClearMappingsAsync(string[] names) => EditHostsAsync(async () =>
     {
         await engine.ChangeHostsAsync(Engine.ClearArguments(names), allowPrompt: true);
-        return names.Length == 0 ? "Envo mappings removed" : $"{names.Length} hosts mappings removed";
+        return names.Length == 0 ? Text("MappingsCleared") : Text("MappingsRemoved", names.Length);
     });
 
     private async Task EditHostsAsync(Func<Task<string>> edit)
@@ -109,13 +134,13 @@ public partial class MainWindow
         {
             try
             {
-                Notice("Updating hosts");
+                Notice(Text("UpdatingHosts"));
                 var message = await edit();
                 if (page == "Hosts") await LoadHostsAsync();
                 Notice(message);
             }
-            catch (Win32Exception error) when (error.NativeErrorCode == 1223) { Notice("Administrator approval canceled"); }
-            catch (Exception error) { Notice(error.Message, error: true); }
+            catch (Win32Exception error) when (error.NativeErrorCode == 1223) { Notice(Text("AdminCanceled")); }
+            catch (Exception error) { NoticeFailure(error, "HostsFailed"); }
         }
     }
 }

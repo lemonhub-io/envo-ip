@@ -26,6 +26,7 @@ public partial class MainWindow : Window
     private Task? activeScan;
     private Task? hostsChange;
     private string page = "Overview";
+    private string? latestDiagnostic;
     private bool quitting;
     private bool ready;
 
@@ -34,8 +35,9 @@ public partial class MainWindow : Window
     internal MainWindow(string? dataDirectory)
     {
         store = new LocalStore(dataDirectory);
-        string? storageError = null;
+        (string File, Exception Error)? storageError = null;
         settings = Load<ScanSettings>("settings.json") ?? new();
+        Select(settings.Language ?? InitialPreference);
         recent = Load<List<RunRecord>>("activity.json") ?? [];
         cloudflare = Load<CloudflareResult>("cloudflare.json");
         github = Load<GitHubResult>("github.json");
@@ -45,11 +47,11 @@ public partial class MainWindow : Window
         trayIcon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!)
             ?? (System.Drawing.Icon)System.Drawing.SystemIcons.Application.Clone();
         var menu = new WinForms.ContextMenuStrip();
-        menu.Items.Add("Open Envo", null, (_, _) => ActivateFromTray());
-        menu.Items.Add("Run scans", null, async (_, _) => await StartScans([ScanTarget.Cloudflare, ScanTarget.GitHub]));
-        menu.Items.Add("Cancel scan", null, (_, _) => scanCancellation?.Cancel());
+        menu.Items.Add(Text("OpenEnvo"), null, (_, _) => ActivateFromTray()).Name = "OpenEnvo";
+        menu.Items.Add(Text("RunScans"), null, async (_, _) => await StartScans([ScanTarget.Cloudflare, ScanTarget.GitHub])).Name = "RunScans";
+        menu.Items.Add(Text("CancelScan"), null, (_, _) => scanCancellation?.Cancel()).Name = "CancelScan";
         menu.Items.Add(new WinForms.ToolStripSeparator());
-        menu.Items.Add("Quit Envo", null, async (_, _) => await QuitAsync());
+        menu.Items.Add(Text("QuitEnvo"), null, async (_, _) => await QuitAsync()).Name = "QuitEnvo";
         tray = new WinForms.NotifyIcon { Icon = trayIcon, Text = "Envo", ContextMenuStrip = menu };
         tray.DoubleClick += (_, _) => ActivateFromTray();
         scheduler.Tick += ScheduleTick;
@@ -58,14 +60,16 @@ public partial class MainWindow : Window
         ready = true;
         PopulateSettings();
         Navigate("Overview");
-        if (storageError is not null) Notice(storageError, error: true);
+        ApplyWindowLanguage();
+        if (storageError is { } problem)
+            Notice(Text("ReadFileError", problem.File), error: true, diagnostic: problem.Error.Message);
 
         T? Load<T>(string name) where T : class
         {
             try { return store.Read<T>(name); }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or LocalizedError)
             {
-                storageError = $"Could not read {name} · {error.Message}";
+                storageError = (name, error);
                 return null;
             }
         }
@@ -135,13 +139,14 @@ public partial class MainWindow : Window
         scanCancellation = cancellation;
         UpdateActions();
         var notes = new List<string>();
+        var diagnostics = new List<string>();
         bool error = false;
         try
         {
             foreach (var target in targets)
             {
                 var started = Stopwatch.StartNew();
-                Notice($"Starting {target} scan");
+                Notice(Text("StartingScan", target));
                 UpdateStatus(target);
                 var progress = new Progress<string>(value =>
                 {
@@ -155,22 +160,23 @@ public partial class MainWindow : Window
                     var arguments = options.Arguments(target, store.ReportPath(target), depth ?? options.Depth);
                     var json = await engine.RunAsync(arguments, cancellation.Token, progress);
                     record = ReadCompletedScan(target, json);
-                    notes.Add($"{target} · {record.Detail}");
+                    notes.Add($"{target} · {record.Summary}");
                 }
                 catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
                 {
                     // Advance the schedule for a canceled scheduled run so it does not restart immediately.
                     record = new RunRecord(target, DateTimeOffset.UtcNow, false, null, 0, 0,
-                        started.Elapsed.TotalMilliseconds, "Scan canceled");
+                        started.Elapsed.TotalMilliseconds, "", Canceled: true);
                     Remember(record);
-                    notes.Add($"{target} scan canceled");
+                    notes.Add(Text("TargetCanceled", target));
                     break;
                 }
                 catch (Exception exception)
                 {
                     record = new RunRecord(target, DateTimeOffset.UtcNow, false, null, 0, 0,
                         started.Elapsed.TotalMilliseconds, exception.Message);
-                    notes.Add($"{target} · {exception.Message}");
+                    notes.Add($"{target} · {Explain(exception, "ScanFailed")}");
+                    diagnostics.Add(exception.Message);
                     error = true;
                 }
 
@@ -181,19 +187,21 @@ public partial class MainWindow : Window
                 {
                     var write = ProposedMappings(target);
                     var changed = await ApplyMappingsAsync(write, allowPrompt: false, cancellation.Token);
-                    if (changed > 0) notes.Add($"{changed} hosts mappings updated");
+                    if (changed > 0) notes.Add(Text("MappingsUpdated", changed));
                 }
                 catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { break; }
                 catch (Exception exception)
                 {
-                    notes.Add($"Hosts · {exception.Message}");
+                    notes.Add(Explain(exception, "HostsFailed"));
+                    diagnostics.Add(exception.Message);
                     error = true;
                 }
             }
         }
         catch (Exception exception)
         {
-            notes.Add(exception.Message);
+            notes.Add(Explain(exception, "ScanFailed"));
+            diagnostics.Add(exception.Message);
             error = true;
         }
         finally
@@ -201,7 +209,7 @@ public partial class MainWindow : Window
             scanCancellation = null;
             Render();
             UpdateStatus();
-            Notice(string.Join("  |  ", notes), error);
+            Notice(string.Join("  |  ", notes), error, string.Join(Environment.NewLine, diagnostics));
         }
     }
 
@@ -214,13 +222,13 @@ public partial class MainWindow : Window
             cloudflare = result;
             return new(target, LocalStore.Timestamp(result.MeasuredAtUnix), true, selected.DownloadMbps,
                 result.HttpsVerified, result.Candidates, result.ElapsedMs,
-                $"{selected.DownloadMbps:0.0} Mbps via {selected.Ip}");
+                "", selected.Ip);
         }
         var output = LocalStore.Parse<GitHubResult>(json);
         github = output;
         int verified = output.Routes.Count(route => route.SelectedIp is not null);
         return new(target, LocalStore.Timestamp(output.MeasuredAtUnix), verified > 0, null,
-            verified, output.Routes.Length, output.ElapsedMs, $"{verified} of {output.Routes.Length} services verified");
+            verified, output.Routes.Length, output.ElapsedMs, "");
     }
 
     private void Remember(RunRecord record)
@@ -237,34 +245,50 @@ public partial class MainWindow : Window
         string count = parts.Length == 2 ? parts[1] : "";
         return parts[0] switch
         {
-            "discovery" => $"Discovering {target} addresses",
-            "tcp" => $"Screening {count} Cloudflare IPs",
-            "https" => $"Verifying HTTPS on {count} Cloudflare routes",
-            "download" => $"Measuring download speed on {count} routes",
-            "confirm" => $"Confirming Cloudflare improvement · Round {count}",
-            "services" => $"Measuring GitHub services · {count} complete",
-            _ => $"Measuring {target}"
+            "discovery" => Text("Discovering", target),
+            "tcp" => Text("ScreeningIps", count),
+            "https" => Text("VerifyingCloudflare", count),
+            "download" => Text("MeasuringDownload", count),
+            "confirm" => Text("ConfirmingCloudflare", count),
+            "services" => Text("MeasuringGitHub", count),
+            _ => Text("Measuring", target)
         };
     }
 
-    private void Notice(string message, bool error = false)
+    private void Notice(string message, bool error = false, string? diagnostic = null)
     {
         StatusBanner.Visibility = message.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         StatusMessage.Text = message;
         StatusMessage.SetResourceReference(TextBlock.ForegroundProperty, error ? "Danger" : "Text");
         ProgressBar.Visibility = scanCancellation is not null ? Visibility.Visible : Visibility.Collapsed;
+        latestDiagnostic = diagnostic;
+        CopyDiagnosticsButton.Visibility = Visible(scanCancellation is null && !string.IsNullOrWhiteSpace(diagnostic));
+    }
+
+    private void NoticeFailure(Exception error, string fallback) =>
+        Notice(Explain(error, fallback), error: true, diagnostic: error.Message);
+
+    private void CopyDiagnostics(object sender, RoutedEventArgs args)
+    {
+        if (latestDiagnostic is null) return;
+        try
+        {
+            Clipboard.SetText(latestDiagnostic);
+            Notice(Text("DiagnosticsCopied"));
+        }
+        catch (Exception error) { NoticeFailure(error, "ClipboardFailed"); }
     }
 
     private void UpdateStatus(ScanTarget? target = null)
     {
-        SidebarStatus.Text = target is null ? scanCancellation is null ? "Ready to scan" : "Scan in progress" : $"Scanning {target}";
+        SidebarStatus.Text = target is null ? Text(scanCancellation is null ? "ReadyToScan" : "ScanInProgress") : Text("Scanning", target);
         StatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, scanCancellation is null ? "Positive" : "Accent");
         if (AnyScheduled)
         {
             var next = NextDue();
-            SidebarSchedule.Text = next <= DateTimeOffset.UtcNow ? "Scheduled scan due" : $"Next scan at {next.LocalDateTime:t}";
+            SidebarSchedule.Text = next <= DateTimeOffset.UtcNow ? Text("ScanDue") : Text("NextScanAt", next.LocalDateTime);
         }
-        else SidebarSchedule.Text = "Schedule off";
+        else SidebarSchedule.Text = Text("ScheduleOff");
     }
 
     private async void RunCurrent(object sender, RoutedEventArgs args)

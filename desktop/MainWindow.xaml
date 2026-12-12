@@ -7,7 +7,7 @@
         WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
         Background="{DynamicResource Canvas}" Foreground="{DynamicResource Text}"
-        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14"
+        FontFamily="Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI" FontSize="14"
         Closing="OnClosing" StateChanged="WindowStateChanged" PreviewKeyDown="OnWindowKey">
   <shell:WindowChrome.WindowChrome>
     <shell:WindowChrome CaptionHeight="42" ResizeBorderThickness="7" GlassFrameThickness="0"
@@ -20,30 +20,30 @@
     <Border Grid.RowSpan="2" BorderBrush="{DynamicResource Stroke}" BorderThickness="0,0,1,0"/>
     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,5,0"
                 shell:WindowChrome.IsHitTestVisibleInChrome="True">
-      <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="MinimizeWindow" ToolTip="Minimize" AutomationProperties.Name="Minimize"/>
-      <Button x:Name="MaximizeButton" Style="{StaticResource CaptionButton}" Content="&#xE922;" Click="MaximizeWindow" ToolTip="Maximize or restore" AutomationProperties.Name="Maximize or restore"/>
-      <Button Style="{StaticResource CaptionButton}" Content="&#xE8BB;" Click="CloseWindow" ToolTip="Close" AutomationProperties.Name="Close"/>
+      <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="MinimizeWindow" ToolTip="{local:L Minimize}" AutomationProperties.Name="{local:L Minimize}"/>
+      <Button x:Name="MaximizeButton" Style="{StaticResource CaptionButton}" Content="&#xE922;" Click="MaximizeWindow" ToolTip="{local:L Maximize}" AutomationProperties.Name="{local:L Maximize}"/>
+      <Button Style="{StaticResource CaptionButton}" Content="&#xE8BB;" Click="CloseWindow" ToolTip="{local:L Close}" AutomationProperties.Name="{local:L Close}"/>
     </StackPanel>
     <DockPanel Grid.Row="1" Margin="15,5,15,17">
       <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,31">
         <Image Source="Assets/Envo.png" Width="37" Height="37"/>
         <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-          <TextBlock Text="Envo" FontFamily="Segoe UI Variable Display, Segoe UI" FontWeight="Bold" FontSize="23"/>
-          <TextBlock Text="Network optimizer" Style="{StaticResource MutedText}" FontSize="11"/>
+          <TextBlock Text="Envo" FontFamily="Segoe UI Variable Display, Segoe UI, Microsoft YaHei UI" FontWeight="Bold" FontSize="23"/>
+          <TextBlock Text="{local:L NetworkOptimizer}" Style="{StaticResource MutedText}" FontSize="11"/>
         </StackPanel>
       </StackPanel>
       <Border DockPanel.Dock="Bottom" Background="{DynamicResource Raised}" CornerRadius="12" Padding="11,10">
         <StackPanel>
           <StackPanel Orientation="Horizontal">
             <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{DynamicResource Positive}" Margin="0,0,8,0"/>
-            <TextBlock x:Name="SidebarStatus" Text="Ready to scan" FontSize="12" FontWeight="SemiBold"/>
+            <TextBlock x:Name="SidebarStatus" Text="{local:L ReadyToScan}" FontSize="12" FontWeight="SemiBold"/>
           </StackPanel>
-          <TextBlock x:Name="SidebarSchedule" Text="Schedule off" Style="{StaticResource MutedText}" FontSize="11" TextWrapping="Wrap" Margin="16,3,0,0"/>
+          <TextBlock x:Name="SidebarSchedule" Text="{local:L ScheduleOff}" Style="{StaticResource MutedText}" FontSize="11" TextWrapping="Wrap" Margin="16,3,0,0"/>
         </StackPanel>
       </Border>
       <StackPanel>
-        <RadioButton x:Name="NavOverview" GroupName="Navigation" Style="{StaticResource Nav}" Tag="Overview" Click="ChoosePage" IsChecked="True" AutomationProperties.Name="Overview">
-          <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE80F;"/><TextBlock Style="{StaticResource NavLabel}" Text="Overview"/></StackPanel>
+        <RadioButton x:Name="NavOverview" GroupName="Navigation" Style="{StaticResource Nav}" Tag="Overview" Click="ChoosePage" IsChecked="True" AutomationProperties.Name="{local:L Overview}">
+          <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE80F;"/><TextBlock Style="{StaticResource NavLabel}" Text="{local:L Overview}"/></StackPanel>
         </RadioButton>
         <RadioButton x:Name="NavCloudflare" GroupName="Navigation" Style="{StaticResource Nav}" Tag="Cloudflare" Click="ChoosePage" AutomationProperties.Name="Cloudflare">
           <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE753;"/><TextBlock Style="{StaticResource NavLabel}" Text="Cloudflare"/></StackPanel>
@@ -51,12 +51,12 @@
         <RadioButton x:Name="NavGitHub" GroupName="Navigation" Style="{StaticResource Nav}" Tag="GitHub" Click="ChoosePage" AutomationProperties.Name="GitHub">
           <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE943;"/><TextBlock Style="{StaticResource NavLabel}" Text="GitHub"/></StackPanel>
         </RadioButton>
-        <RadioButton x:Name="NavHosts" GroupName="Navigation" Style="{StaticResource Nav}" Tag="Hosts" Click="ChoosePage" AutomationProperties.Name="Hosts">
-          <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE950;"/><TextBlock Style="{StaticResource NavLabel}" Text="Hosts"/></StackPanel>
+        <RadioButton x:Name="NavHosts" GroupName="Navigation" Style="{StaticResource Nav}" Tag="Hosts" Click="ChoosePage" AutomationProperties.Name="{local:L Hosts}">
+          <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE950;"/><TextBlock Style="{StaticResource NavLabel}" Text="{local:L Hosts}"/></StackPanel>
         </RadioButton>
         <Rectangle Height="1" Fill="{DynamicResource Stroke}" Margin="10,10,10,11"/>
-        <RadioButton x:Name="NavSettings" GroupName="Navigation" Style="{StaticResource Nav}" Tag="Settings" Click="ChoosePage" AutomationProperties.Name="Settings">
-          <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE713;"/><TextBlock Style="{StaticResource NavLabel}" Text="Settings"/></StackPanel>
+        <RadioButton x:Name="NavSettings" GroupName="Navigation" Style="{StaticResource Nav}" Tag="Settings" Click="ChoosePage" AutomationProperties.Name="{local:L Settings}">
+          <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource NavIcon}" Text="&#xE713;"/><TextBlock Style="{StaticResource NavLabel}" Text="{local:L Settings}"/></StackPanel>
         </RadioButton>
       </StackPanel>
     </DockPanel>
@@ -65,18 +65,20 @@
       <Grid Margin="0,0,0,19">
         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
-          <TextBlock x:Name="PageTitle" Text="Network overview" FontFamily="Segoe UI Variable Display, Segoe UI" FontWeight="Bold" FontSize="34"/>
+          <TextBlock x:Name="PageTitle" Text="{local:L NetworkOverview}" FontFamily="Segoe UI Variable Display, Segoe UI, Microsoft YaHei UI" FontWeight="Bold" FontSize="34"/>
           <TextBlock x:Name="PageSubtitle" Margin="1,6,0,0" Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-          <Button x:Name="CancelButton" Content="Cancel" Click="CancelScan" Margin="0,0,8,0" Visibility="Collapsed"/>
-          <Button x:Name="RunButton" Style="{StaticResource Primary}" Content="Run scans" Click="RunCurrent"/>
+          <Button x:Name="CancelButton" Content="{local:L Cancel}" Click="CancelScan" Margin="0,0,8,0" Visibility="Collapsed"/>
+          <Button x:Name="RunButton" Style="{StaticResource Primary}" Content="{local:L RunScans}" Click="RunCurrent"/>
         </StackPanel>
       </Grid>
       <Border x:Name="StatusBanner" Grid.Row="1" Background="{DynamicResource Raised}" CornerRadius="9" Padding="12,8" Margin="0,0,0,14" Visibility="Collapsed">
         <Grid>
           <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
           <TextBlock x:Name="StatusMessage" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+          <Button x:Name="CopyDiagnosticsButton" Grid.Column="1" Content="{local:L CopyDiagnostics}" Click="CopyDiagnostics"
+                  Style="{StaticResource LinkButton}" Margin="8,0,0,0" Visibility="Collapsed"/>
           <ProgressBar x:Name="ProgressBar" Grid.Column="1" Width="85" Height="4" Margin="12,0,0,0" IsIndeterminate="True"
                        Foreground="{DynamicResource AccentFill}" Background="{DynamicResource AccentSoft}" Visibility="Collapsed"/>
         </Grid>
@@ -95,44 +97,44 @@
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="0.65*"/></Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                  <TextBlock Text="Cloudflare throughput" FontWeight="SemiBold" Foreground="{StaticResource HeroSecondary}"/>
+                  <TextBlock Text="{local:L CloudflareThroughput}" FontWeight="SemiBold" Foreground="{StaticResource HeroSecondary}"/>
                   <StackPanel Orientation="Horizontal" Margin="0,9,0,5">
-                    <TextBlock x:Name="HeroValue" Text="—" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="54" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock x:Name="HeroValue" Text="—" FontFamily="Segoe UI Variable Display, Segoe UI, Microsoft YaHei UI" FontSize="54" FontWeight="Bold" Foreground="White"/>
                     <TextBlock x:Name="HeroUnit" Text="Mbps" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource HeroSecondary}" VerticalAlignment="Bottom" Margin="8,0,0,8"/>
                   </StackPanel>
-                  <TextBlock x:Name="HeroDetail" Text="Run a scan to measure this network" Foreground="White" TextWrapping="Wrap"/>
+                  <TextBlock x:Name="HeroDetail" Text="{local:L StartMeasurement}" Foreground="White" TextWrapping="Wrap"/>
                   <TextBlock x:Name="HeroUpdate" Foreground="{StaticResource HeroSecondary}" FontSize="12" Margin="0,8,0,0"/>
                 </StackPanel>
-                <local:TrendChart x:Name="Trend" Grid.Column="1" MinHeight="135" Margin="8,5,0,5" AutomationProperties.Name="Cloudflare throughput history"/>
+                <local:TrendChart x:Name="Trend" Grid.Column="1" MinHeight="135" Margin="8,5,0,5" AutomationProperties.Name="{local:L ThroughputHistory}"/>
               </Grid>
             </Border>
             <Grid Margin="0,14,0,20">
               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
               <Border Style="{StaticResource Card}">
                 <StackPanel>
-                  <DockPanel><Button Content="Open" Tag="Cloudflare" Click="OpenPage" Style="{StaticResource LinkButton}" DockPanel.Dock="Right"/><TextBlock Text="Cloudflare" FontWeight="SemiBold" FontSize="17" VerticalAlignment="Center"/></DockPanel>
-                  <TextBlock x:Name="CloudflareOverview" Text="Awaiting first scan" FontSize="22" FontWeight="SemiBold" Margin="0,9,0,4" TextWrapping="Wrap"/>
-                  <TextBlock x:Name="CloudflareOverviewDetail" Text="HTTPS verification and download testing" Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
+                  <DockPanel><Button Content="{local:L Open}" Tag="Cloudflare" Click="OpenPage" Style="{StaticResource LinkButton}" DockPanel.Dock="Right"/><TextBlock Text="Cloudflare" FontWeight="SemiBold" FontSize="17" VerticalAlignment="Center"/></DockPanel>
+                  <TextBlock x:Name="CloudflareOverview" Text="{local:L AwaitingScan}" FontSize="22" FontWeight="SemiBold" Margin="0,9,0,4" TextWrapping="Wrap"/>
+                  <TextBlock x:Name="CloudflareOverviewDetail" Text="{local:L CloudflareOverviewHelp}" Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
                 </StackPanel>
               </Border>
               <Border Grid.Column="2" Style="{StaticResource Card}">
                 <StackPanel>
-                  <DockPanel><Button Content="Open" Tag="GitHub" Click="OpenPage" Style="{StaticResource LinkButton}" DockPanel.Dock="Right"/><TextBlock Text="GitHub" FontWeight="SemiBold" FontSize="17" VerticalAlignment="Center"/></DockPanel>
-                  <TextBlock x:Name="GitHubOverview" Text="Awaiting first scan" FontSize="22" FontWeight="SemiBold" Margin="0,9,0,4" TextWrapping="Wrap"/>
-                  <TextBlock x:Name="GitHubOverviewDetail" Text="Independent checks for each service" Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
+                  <DockPanel><Button Content="{local:L Open}" Tag="GitHub" Click="OpenPage" Style="{StaticResource LinkButton}" DockPanel.Dock="Right"/><TextBlock Text="GitHub" FontWeight="SemiBold" FontSize="17" VerticalAlignment="Center"/></DockPanel>
+                  <TextBlock x:Name="GitHubOverview" Text="{local:L AwaitingScan}" FontSize="22" FontWeight="SemiBold" Margin="0,9,0,4" TextWrapping="Wrap"/>
+                  <TextBlock x:Name="GitHubOverviewDetail" Text="{local:L GitHubOverviewHelp}" Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
                 </StackPanel>
               </Border>
             </Grid>
-            <TextBlock Text="Recent activity" Style="{StaticResource SectionTitle}"/>
+            <TextBlock Text="{local:L RecentActivity}" Style="{StaticResource SectionTitle}"/>
             <Border Style="{StaticResource Card}" Padding="0" ClipToBounds="True">
               <Grid>
-                <TextBlock x:Name="ActivityEmpty" Text="Completed scans will appear here" Style="{StaticResource MutedText}" Margin="18" />
-                <DataGrid x:Name="ActivityGrid" MaxHeight="248" Visibility="Collapsed" AutomationProperties.Name="Recent activity">
+                <TextBlock x:Name="ActivityEmpty" Text="{local:L ActivityEmpty}" Style="{StaticResource MutedText}" Margin="18" />
+                <DataGrid x:Name="ActivityGrid" MaxHeight="248" Visibility="Collapsed" AutomationProperties.Name="{local:L RecentActivity}">
                   <DataGrid.Columns>
-                    <DataGridTextColumn Header="Service" Binding="{Binding Service}" Width="*"/>
-                    <DataGridTextColumn Header="Result" Binding="{Binding Outcome}" Width=".85*"/>
-                    <DataGridTextColumn Header="Duration" Binding="{Binding Duration}" Width=".75*"/>
-                    <DataGridTextColumn Header="Completed" Binding="{Binding When}" Width="1.2*"/>
+                    <DataGridTextColumn Header="{local:L Service}" Binding="{Binding Service}" Width="*"/>
+                    <DataGridTextColumn Header="{local:L Result}" Binding="{Binding Outcome}" Width=".85*"/>
+                    <DataGridTextColumn Header="{local:L Duration}" Binding="{Binding Duration}" Width=".75*"/>
+                    <DataGridTextColumn Header="{local:L CompletedAt}" Binding="{Binding When}" Width="1.2*"/>
                   </DataGrid.Columns>
                 </DataGrid>
               </Grid>
@@ -143,133 +145,133 @@
           <StackPanel x:Name="RoutesPage" Visibility="Collapsed">
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
               <StackPanel>
-                <TextBlock x:Name="RouteHeadline" Text="Ready to measure" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock x:Name="RouteHeadline" Text="{local:L ReadyToMeasure}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap"/>
                 <TextBlock x:Name="RouteSummary" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,6,0,0"/>
               </StackPanel>
             </Border>
             <Grid Margin="0,0,0,12">
               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <Grid MaxWidth="260" HorizontalAlignment="Stretch" Margin="0,0,12,0">
-                <TextBox x:Name="RouteFilter" TextChanged="FilterChanged" AutomationProperties.Name="Filter routes"/>
-                <TextBlock Text="Filter routes" Style="{StaticResource MutedText}" Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                <TextBox x:Name="RouteFilter" TextChanged="FilterChanged" AutomationProperties.Name="{local:L FilterRoutes}"/>
+                <TextBlock Text="{local:L FilterRoutes}" Style="{StaticResource MutedText}" Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
                   <TextBlock.Visibility>
                     <Binding ElementName="RouteFilter" Path="Text" Converter="{x:Static local:EmptyTextVisibility.Instance}"/>
                   </TextBlock.Visibility>
                 </TextBlock>
               </Grid>
               <StackPanel Grid.Column="1" Orientation="Horizontal">
-                <Button x:Name="FullScanButton" Content="Full scan" Click="RunFullScan" Margin="0,0,7,0"/>
-                <Button x:Name="CopyButton" Content="Copy IP" Click="CopyRoute" Margin="0,0,7,0"/>
-                <Button x:Name="ExportButton" Content="Export JSON" Click="ExportReport"/>
+                <Button x:Name="FullScanButton" Content="{local:L FullScan}" Click="RunFullScan" Margin="0,0,7,0"/>
+                <Button x:Name="CopyButton" Content="{local:L CopyIp}" Click="CopyRoute" Margin="0,0,7,0"/>
+                <Button x:Name="ExportButton" Content="{local:L ExportJson}" Click="ExportReport"/>
               </StackPanel>
             </Grid>
             <Border Style="{StaticResource Card}" Padding="0" ClipToBounds="True">
               <Grid>
-                <TextBlock x:Name="RoutesEmpty" Text="Run a scan to see results" Style="{StaticResource MutedText}" Margin="18"/>
-                <DataGrid x:Name="RoutesGrid" SelectionChanged="SelectedRouteChanged" MaxHeight="420" Visibility="Collapsed" AutomationProperties.Name="Measured routes">
+                <TextBlock x:Name="RoutesEmpty" Text="{local:L ScanToSeeResults}" Style="{StaticResource MutedText}" Margin="18"/>
+                <DataGrid x:Name="RoutesGrid" SelectionChanged="SelectedRouteChanged" MaxHeight="420" Visibility="Collapsed" AutomationProperties.Name="{local:L MeasuredRoutes}">
                   <DataGrid.Columns>
-                    <DataGridTextColumn x:Name="RouteNameColumn" Header="Route" Binding="{Binding Name}" Width="1.35*" MinWidth="160"/>
-                    <DataGridTextColumn x:Name="RouteAddressColumn" Header="Selected IP" Binding="{Binding Address}" Width="1.15*" MinWidth="120"/>
-                    <DataGridTextColumn Header="Latency" Binding="{Binding LatencyText}" SortMemberPath="Latency" Width=".65*" MinWidth="74"/>
-                    <DataGridTextColumn Header="Download" Binding="{Binding SpeedText}" SortMemberPath="Throughput" Width=".75*" MinWidth="88"/>
-                    <DataGridTextColumn x:Name="RouteLocationColumn" Header="Location" Binding="{Binding Location}" Width=".75*" MinWidth="85"/>
-                    <DataGridTextColumn Header="Result" Binding="{Binding State}" Width="*" MinWidth="122"/>
+                    <DataGridTextColumn x:Name="RouteNameColumn" Header="{local:L Route}" Binding="{Binding Name}" Width="1.35*" MinWidth="160"/>
+                    <DataGridTextColumn x:Name="RouteAddressColumn" Header="{local:L SelectedIp}" Binding="{Binding Address}" Width="1.15*" MinWidth="120"/>
+                    <DataGridTextColumn Header="{local:L Latency}" Binding="{Binding LatencyText}" SortMemberPath="Latency" Width=".65*" MinWidth="74"/>
+                    <DataGridTextColumn Header="{local:L Download}" Binding="{Binding SpeedText}" SortMemberPath="Throughput" Width=".75*" MinWidth="88"/>
+                    <DataGridTextColumn x:Name="RouteLocationColumn" Header="{local:L Location}" Binding="{Binding Location}" Width=".75*" MinWidth="85"/>
+                    <DataGridTextColumn Header="{local:L Result}" Binding="{Binding State}" Width="*" MinWidth="122"/>
                   </DataGrid.Columns>
                 </DataGrid>
               </Grid>
             </Border>
             <TextBlock x:Name="RouteDetail" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,11,0,0"/>
             <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-              <Button x:Name="ApplyButton" Style="{StaticResource Primary}" Content="Apply to hosts" Click="ApplyRoutes" Margin="0,0,10,0"/>
-              <Button Content="Scan settings" Click="OpenPage" Tag="Settings"/>
+              <Button x:Name="ApplyButton" Style="{StaticResource Primary}" Content="{local:L ApplyToHosts}" Click="ApplyRoutes" Margin="0,0,10,0"/>
+              <Button Content="{local:L ScanSettings}" Click="OpenPage" Tag="Settings"/>
             </StackPanel>
           </StackPanel>
 
           <StackPanel x:Name="HostsPage" Visibility="Collapsed">
             <Border Style="{StaticResource Card}" Margin="0,0,0,15">
               <StackPanel>
-                <TextBlock Text="Managed mappings" FontSize="24" FontWeight="SemiBold"/>
-                <TextBlock Text="Envo preserves entries outside its own block" Style="{StaticResource MutedText}" Margin="0,5,0,11" TextWrapping="Wrap"/>
+                <TextBlock Text="{local:L ManagedMappings}" FontSize="24" FontWeight="SemiBold"/>
+                <TextBlock Text="{local:L PreserveHosts}" Style="{StaticResource MutedText}" Margin="0,5,0,11" TextWrapping="Wrap"/>
                 <TextBlock x:Name="HostsStatus" Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
               </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}" Padding="0" ClipToBounds="True">
               <Grid>
-                <TextBlock x:Name="HostsEmpty" Text="No Envo mappings" Style="{StaticResource MutedText}" Margin="18"/>
-                <DataGrid x:Name="HostsGrid" MaxHeight="420" SelectionMode="Extended" Visibility="Collapsed" AutomationProperties.Name="Managed hosts mappings">
+                <TextBlock x:Name="HostsEmpty" Text="{local:L NoMappings}" Style="{StaticResource MutedText}" Margin="18"/>
+                <DataGrid x:Name="HostsGrid" MaxHeight="420" SelectionMode="Extended" Visibility="Collapsed" AutomationProperties.Name="{local:L ManagedHostsMappings}">
                   <DataGrid.Columns>
-                    <DataGridTextColumn Header="Hostname" Binding="{Binding Hostname}" Width="1.6*"/>
-                    <DataGridTextColumn Header="IP address" Binding="{Binding Address}" Width="*"/>
+                    <DataGridTextColumn Header="{local:L Hostname}" Binding="{Binding Hostname}" Width="1.6*"/>
+                    <DataGridTextColumn Header="{local:L IpAddress}" Binding="{Binding Address}" Width="*"/>
                   </DataGrid.Columns>
                 </DataGrid>
               </Grid>
             </Border>
             <WrapPanel Margin="0,14,0,0">
-              <Button Content="Refresh" Click="RefreshHosts" Margin="0,0,7,0"/>
-              <Button x:Name="ClearSelectedButton" Content="Remove selected" Click="ClearSelected" Margin="0,0,7,0"/>
-              <Button x:Name="ClearAllButton" Content="Remove all" Click="ClearAll"/>
+              <Button Content="{local:L Refresh}" Click="RefreshHosts" Margin="0,0,7,0"/>
+              <Button x:Name="ClearSelectedButton" Content="{local:L RemoveSelected}" Click="ClearSelected" Margin="0,0,7,0"/>
+              <Button x:Name="ClearAllButton" Content="{local:L RemoveAll}" Click="ClearAll"/>
             </WrapPanel>
           </StackPanel>
 
           <StackPanel x:Name="SettingsPage" Visibility="Collapsed">
             <Border Style="{StaticResource Card}" Margin="0,0,0,13">
               <StackPanel>
-                <TextBlock Text="Schedule and background" Style="{StaticResource SectionTitle}"/>
+                <TextBlock Text="{local:L ScheduleAndBackground}" Style="{StaticResource SectionTitle}"/>
                 <WrapPanel>
-                  <CheckBox x:Name="ScheduleCloudflare" Content="Schedule Cloudflare scans" Margin="0,5,25,6"/>
-                  <CheckBox x:Name="ScheduleGitHub" Content="Schedule GitHub scans"/>
+                  <CheckBox x:Name="ScheduleCloudflare" Content="{local:L ScheduleCloudflare}" Margin="0,5,25,6"/>
+                  <CheckBox x:Name="ScheduleGitHub" Content="{local:L ScheduleGitHub}"/>
                 </WrapPanel>
                 <DockPanel HorizontalAlignment="Left" Margin="0,8,0,10">
-                  <TextBlock Text="Interval in minutes" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                  <TextBox x:Name="ScheduleInterval" Width="74" AutomationProperties.Name="Interval in minutes"/>
+                  <TextBlock Text="{local:L IntervalMinutes}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                  <TextBox x:Name="ScheduleInterval" Width="74" AutomationProperties.Name="{local:L IntervalMinutes}"/>
                 </DockPanel>
-                <CheckBox x:Name="KeepInTray" Content="Keep running in the notification area"/>
-                <CheckBox x:Name="StartWithWindows" Content="Start when I sign in to Windows"/>
-                <CheckBox x:Name="AutoApply" Content="Automatically apply verified routes"/>
+                <CheckBox x:Name="KeepInTray" Content="{local:L KeepInTray}"/>
+                <CheckBox x:Name="StartWithWindows" Content="{local:L StartWithWindows}"/>
+                <CheckBox x:Name="AutoApply" Content="{local:L AutoApply}"/>
                 <TextBlock x:Name="AdminHelp" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,4,0,8"/>
-                <Button x:Name="RunAsAdminButton" Style="{StaticResource LinkButton}" Content="Restart as administrator" Click="RestartElevated" HorizontalAlignment="Left"/>
+                <Button x:Name="RunAsAdminButton" Style="{StaticResource LinkButton}" Content="{local:L RestartAdmin}" Click="RestartElevated" HorizontalAlignment="Left"/>
               </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}" Margin="0,0,0,13">
               <StackPanel>
-                <TextBlock Text="Cloudflare scan" Style="{StaticResource SectionTitle}"/>
+                <TextBlock Text="{local:L CloudflareScan}" Style="{StaticResource SectionTitle}"/>
                 <Grid Margin="0,0,0,12">
                   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                   <StackPanel>
-                    <TextBlock Text="Scan depth" Style="{StaticResource FieldLabel}"/>
-                    <ComboBox x:Name="CloudflareDepth" AutomationProperties.Name="Cloudflare scan depth">
-                      <ComboBoxItem Content="Adaptive"/><ComboBoxItem Content="Quick"/><ComboBoxItem Content="Full"/>
+                    <TextBlock Text="{local:L ScanDepth}" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="CloudflareDepth" AutomationProperties.Name="{local:L CloudflareScanDepth}">
+                      <ComboBoxItem Content="{local:L Adaptive}"/><ComboBoxItem Content="{local:L Quick}"/><ComboBoxItem Content="{local:L Full}"/>
                     </ComboBox>
                   </StackPanel>
                   <StackPanel Grid.Column="2">
-                    <TextBlock Text="Address family" Style="{StaticResource FieldLabel}"/>
-                    <ComboBox x:Name="CloudflareFamily" AutomationProperties.Name="Cloudflare address family">
-                      <ComboBoxItem Content="IPv4" Tag="ipv4"/><ComboBoxItem Content="IPv6" Tag="ipv6"/><ComboBoxItem Content="Dual stack" Tag="dual"/>
+                    <TextBlock Text="{local:L AddressFamily}" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="CloudflareFamily" AutomationProperties.Name="{local:L CloudflareAddressFamily}">
+                      <ComboBoxItem Content="IPv4" Tag="ipv4"/><ComboBoxItem Content="IPv6" Tag="ipv6"/><ComboBoxItem Content="{local:L DualStack}" Tag="dual"/>
                     </ComboBox>
                   </StackPanel>
                 </Grid>
-                <TextBlock Text="HTTPS download URL" Style="{StaticResource FieldLabel}"/>
-                <TextBox x:Name="CloudflareUrl" AutomationProperties.Name="Cloudflare HTTPS download URL"/>
-                <TextBlock Text="Leave blank to use speed.cloudflare.com" Style="{StaticResource MutedText}" Margin="0,4,0,12"/>
-                <TextBlock Text="Custom IP or CIDR file" Style="{StaticResource FieldLabel}"/>
+                <TextBlock Text="{local:L HttpsDownloadUrl}" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="CloudflareUrl" AutomationProperties.Name="{local:L CloudflareDownloadUrl}"/>
+                <TextBlock Text="{local:L DefaultDownloadUrl}" Style="{StaticResource MutedText}" Margin="0,4,0,12"/>
+                <TextBlock Text="{local:L CustomRanges}" Style="{StaticResource FieldLabel}"/>
                 <DockPanel>
-                  <Button Content="Browse" Click="BrowseRanges" DockPanel.Dock="Right" Margin="8,0,0,0"/>
-                  <TextBox x:Name="CloudflareRanges" AutomationProperties.Name="Custom Cloudflare IP file"/>
+                  <Button Content="{local:L Browse}" Click="BrowseRanges" DockPanel.Dock="Right" Margin="8,0,0,0"/>
+                  <TextBox x:Name="CloudflareRanges" AutomationProperties.Name="{local:L CustomCloudflareRanges}"/>
                 </DockPanel>
-                <Expander Header="Advanced Cloudflare options" Foreground="{DynamicResource Text}" Margin="0,12,0,0">
+                <Expander Header="{local:L AdvancedCloudflare}" Foreground="{DynamicResource Text}" Margin="0,12,0,0">
                   <Grid Margin="0,10,0,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                     <StackPanel>
-                      <TextBlock Text="Sample limit" Style="{StaticResource FieldLabel}"/>
-                      <TextBox x:Name="CloudflareSamples" AutomationProperties.Name="Cloudflare sample limit"/>
+                      <TextBlock Text="{local:L SampleLimit}" Style="{StaticResource FieldLabel}"/>
+                      <TextBox x:Name="CloudflareSamples" AutomationProperties.Name="{local:L CloudflareSampleLimit}"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2">
-                      <TextBlock Text="TCP concurrency" Style="{StaticResource FieldLabel}"/>
-                      <TextBox x:Name="CloudflareConcurrency" AutomationProperties.Name="Cloudflare TCP concurrency"/>
+                      <TextBlock Text="{local:L TcpConcurrency}" Style="{StaticResource FieldLabel}"/>
+                      <TextBox x:Name="CloudflareConcurrency" AutomationProperties.Name="{local:L CloudflareConcurrency}"/>
                     </StackPanel>
                     <StackPanel Grid.Column="4">
-                      <TextBlock Text="Download MiB" Style="{StaticResource FieldLabel}"/>
-                      <TextBox x:Name="CloudflarePayload" AutomationProperties.Name="Cloudflare download MiB"/>
+                      <TextBlock Text="{local:L DownloadMiB}" Style="{StaticResource FieldLabel}"/>
+                      <TextBox x:Name="CloudflarePayload" AutomationProperties.Name="{local:L CloudflareDownloadMiB}"/>
                     </StackPanel>
                   </Grid>
                 </Expander>
@@ -278,53 +280,59 @@
 
             <Border Style="{StaticResource Card}" Margin="0,0,0,13">
               <StackPanel>
-                <TextBlock Text="GitHub scan" Style="{StaticResource SectionTitle}"/>
+                <TextBlock Text="{local:L GitHubScan}" Style="{StaticResource SectionTitle}"/>
                 <Grid Margin="0,0,0,12">
                   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                   <StackPanel>
-                    <TextBlock Text="Service scope" Style="{StaticResource FieldLabel}"/>
-                    <ComboBox x:Name="GitHubScopeChoice" AutomationProperties.Name="GitHub service scope">
-                      <ComboBoxItem Content="Core services"/><ComboBoxItem Content="All services"/><ComboBoxItem Content="Custom hostnames"/>
+                    <TextBlock Text="{local:L ServiceScope}" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="GitHubScopeChoice" AutomationProperties.Name="{local:L GitHubServiceScope}">
+                      <ComboBoxItem Content="{local:L CoreServices}"/><ComboBoxItem Content="{local:L AllServices}"/><ComboBoxItem Content="{local:L CustomHostnames}"/>
                     </ComboBox>
                   </StackPanel>
                   <StackPanel Grid.Column="2">
-                    <TextBlock Text="Address family" Style="{StaticResource FieldLabel}"/>
-                    <ComboBox x:Name="GitHubFamily" AutomationProperties.Name="GitHub address family">
-                      <ComboBoxItem Content="IPv4" Tag="ipv4"/><ComboBoxItem Content="IPv6" Tag="ipv6"/><ComboBoxItem Content="Dual stack" Tag="dual"/>
+                    <TextBlock Text="{local:L AddressFamily}" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="GitHubFamily" AutomationProperties.Name="{local:L GitHubAddressFamily}">
+                      <ComboBoxItem Content="IPv4" Tag="ipv4"/><ComboBoxItem Content="IPv6" Tag="ipv6"/><ComboBoxItem Content="{local:L DualStack}" Tag="dual"/>
                     </ComboBox>
                   </StackPanel>
                 </Grid>
-                <CheckBox x:Name="ExcludeGist" Content="Exclude Gist"/>
-                <CheckBox x:Name="UseDoh" Content="Use DNS over HTTPS when initial routes fail"/>
-                <TextBlock Text="Additional GitHub hostnames" Style="{StaticResource FieldLabel}" Margin="0,9,0,7"/>
-                <TextBox x:Name="GitHubDomains" AcceptsReturn="True" MinHeight="63" MaxHeight="130" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Additional GitHub hostnames"/>
-                <Expander Header="Advanced GitHub options" Foreground="{DynamicResource Text}" Margin="0,12,0,0">
+                <CheckBox x:Name="ExcludeGist" Content="{local:L ExcludeGist}"/>
+                <CheckBox x:Name="UseDoh" Content="{local:L DohFallback}"/>
+                <TextBlock Text="{local:L AdditionalGitHubHostnames}" Style="{StaticResource FieldLabel}" Margin="0,9,0,7"/>
+                <TextBox x:Name="GitHubDomains" AcceptsReturn="True" MinHeight="63" MaxHeight="130" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{local:L AdditionalGitHubHostnames}"/>
+                <Expander Header="{local:L AdvancedGitHub}" Foreground="{DynamicResource Text}" Margin="0,12,0,0">
                   <StackPanel Margin="0,10,0,0">
-                    <TextBlock Text="Seed entries in hostname=IP format" Style="{StaticResource FieldLabel}"/>
-                    <TextBox x:Name="GitHubSeeds" AcceptsReturn="True" MinHeight="63" MaxHeight="130" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="GitHub seed entries"/>
-                    <TextBlock Text="Candidates per hostname" Style="{StaticResource FieldLabel}" Margin="0,10,0,7"/>
-                    <TextBox x:Name="GitHubCandidates" Width="90" HorizontalAlignment="Left" AutomationProperties.Name="GitHub candidates per hostname"/>
+                    <TextBlock Text="{local:L SeedFormat}" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="GitHubSeeds" AcceptsReturn="True" MinHeight="63" MaxHeight="130" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{local:L GitHubSeeds}"/>
+                    <TextBlock Text="{local:L CandidatesPerHost}" Style="{StaticResource FieldLabel}" Margin="0,10,0,7"/>
+                    <TextBox x:Name="GitHubCandidates" Width="90" HorizontalAlignment="Left" AutomationProperties.Name="{local:L GitHubCandidates}"/>
                   </StackPanel>
                 </Expander>
               </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}">
               <StackPanel>
-                <TextBlock Text="Preferences" Style="{StaticResource SectionTitle}"/>
+                <TextBlock Text="{local:L Preferences}" Style="{StaticResource SectionTitle}"/>
                 <Grid>
                   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                   <StackPanel>
-                    <TextBlock Text="Theme" Style="{StaticResource FieldLabel}"/>
-                    <ComboBox x:Name="ThemeChoice" AutomationProperties.Name="Theme">
-                      <ComboBoxItem Content="System"/><ComboBoxItem Content="Light"/><ComboBoxItem Content="Dark"/>
+                    <TextBlock Text="{local:L Theme}" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="ThemeChoice" AutomationProperties.Name="{local:L Theme}">
+                      <ComboBoxItem Content="{local:L System}" Tag="System"/><ComboBoxItem Content="{local:L Light}" Tag="Light"/><ComboBoxItem Content="{local:L Dark}" Tag="Dark"/>
                     </ComboBox>
                   </StackPanel>
                   <StackPanel Grid.Column="2">
-                    <TextBlock Text="Minimum paired gain in percent" Style="{StaticResource FieldLabel}"/>
-                    <TextBox x:Name="MinimumGain" AutomationProperties.Name="Minimum paired gain in percent"/>
+                    <TextBlock Text="{local:L MinimumGain}" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="MinimumGain" AutomationProperties.Name="{local:L MinimumGain}"/>
                   </StackPanel>
                 </Grid>
-                <Button Content="Open data folder" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Click="OpenDataFolder" Margin="0,13,0,0"/>
+                <TextBlock Text="{local:L Language}" Style="{StaticResource FieldLabel}" Margin="0,13,0,7"/>
+                <ComboBox x:Name="LanguageChoice" AutomationProperties.Name="{local:L Language}" MaxWidth="260" HorizontalAlignment="Left" MinWidth="180">
+                  <ComboBoxItem Content="{local:L System}" Tag="System"/>
+                  <ComboBoxItem Content="简体中文" Tag="zh-CN"/>
+                  <ComboBoxItem Content="English" Tag="en-US"/>
+                </ComboBox>
+                <Button Content="{local:L OpenDataFolder}" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Click="OpenDataFolder" Margin="0,13,0,0"/>
               </StackPanel>
             </Border>
           </StackPanel>

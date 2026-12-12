@@ -1,5 +1,5 @@
-using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Envo;
 
@@ -22,27 +22,47 @@ internal sealed record GitHubRoute(
 
 internal sealed record RunRecord(
     ScanTarget Target, DateTimeOffset Finished, bool Success, double? Metric, int Verified,
-    int Candidates, double ElapsedMs, string Detail)
+    int Candidates, double ElapsedMs, string Detail, string? Address = null, bool Canceled = false)
 {
-    public string Service => Target.ToString();
-    public string When => Finished.ToLocalTime().ToString("MMM d  HH:mm", CultureInfo.CurrentCulture);
-    public string Outcome => Success ? "Completed" : "Failed";
-    public string Duration => ElapsedMs > 0 ? $"{ElapsedMs / 1000:0.0} s" : "—";
+    private bool WasCanceled => Canceled || Detail == "Scan canceled";
+    private bool HasGitHubResults => Target == ScanTarget.GitHub && Candidates > 0;
+    [JsonIgnore] public string Service => Target.ToString();
+    [JsonIgnore] public string When => Finished.ToLocalTime().ToString(Text("HistoryTimestamp"), Culture);
+    [JsonIgnore] public string Outcome => Text(WasCanceled ? "Canceled" : Success ? "Completed" : "Failed");
+    [JsonIgnore] public string Duration => ElapsedMs > 0 ? Text("Seconds", ElapsedMs / 1000) : "—";
+    [JsonIgnore] public string? Diagnostic => !Success && !WasCanceled && !HasGitHubResults ? Detail : null;
+
+    [JsonIgnore]
+    public string Summary
+    {
+        get
+        {
+            if (WasCanceled) return Text("ScanCanceled");
+            if (HasGitHubResults) return Text("GitHubVerified", Verified, Candidates);
+            if (!Success) return ExplainEngine(Detail, "ScanFailed");
+            if (Metric is not double rate) return Text("Completed");
+            // Older activity files recorded the selected address in an English summary.
+            var address = Address ?? Detail.Split(" via ", 2).ElementAtOrDefault(1);
+            return address is not null ? Text("DownloadVia", rate, address) : Text("DownloadRate", rate);
+        }
+    }
 }
 
 internal sealed record HostsEntry(string Hostname, string Address);
 
 internal sealed record RouteRow(
     string Name, string Address, double? Throughput, double? Latency, string Location,
-    string State, string Detail, string? Reference = null, double? Gain = null, bool Eligible = false)
+    string State, string Detail, string? Reference = null, double? Gain = null, bool Eligible = false,
+    string? Diagnostic = null)
 {
-    public string SpeedText => Throughput is double rate ? $"{rate:0.0} Mbps" : "—";
-    public string LatencyText => Latency is double ms ? $"{ms:0} ms" : "—";
+    public string SpeedText => Throughput is double rate ? Text("DownloadRate", rate) : "—";
+    public string LatencyText => Latency is double ms ? Text("LatencyValue", ms) : "—";
     public string DetailText => string.Join("  ·  ", new[]
     {
-        Reference is { Length: > 0 } ? $"Reference {Reference}" : null,
-        Gain is double gain ? $"Paired gain {gain:+0.0;-0.0;0.0}%" : null,
-        Detail
+        Reference is { Length: > 0 } ? Text("Reference", Reference) : null,
+        Gain is double gain ? Text("PairedGain", gain) : null,
+        Detail,
+        Diagnostic is { Length: > 0 } ? ExplainEngine(Diagnostic, "RouteVerificationFailed") : null
     }.Where(text => !string.IsNullOrWhiteSpace(text)));
 }
 
@@ -88,7 +108,7 @@ internal sealed class LocalStore
     }
 
     public static T Parse<T>(string json) =>
-        JsonSerializer.Deserialize<T>(json, Json) ?? throw new InvalidDataException("Could not read the Envo result");
+        JsonSerializer.Deserialize<T>(json, Json) ?? throw new LocalizedError("InvalidReport");
 
     public static DateTimeOffset Timestamp(long unix) => DateTimeOffset.FromUnixTimeSeconds(unix);
 }

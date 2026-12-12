@@ -20,14 +20,16 @@ public partial class App : Application
                 await RunSelfCheckAsync(directory);
                 return;
             }
-            if (e.Args is ["--hosts-elevated", .. var arguments])
+            if (e.Args is ["--hosts-elevated", var language, .. var arguments])
             {
+                Select(language);
                 if (!Engine.IsAdministrator || !Engine.ValidElevatedArguments(arguments))
-                    throw new InvalidOperationException("Invalid administrator hosts request");
+                    throw new LocalizedError("InvalidAdminRequest");
                 await new Engine().ChangeHostsAsync(arguments, allowPrompt: false);
                 Shutdown();
                 return;
             }
+            Select(InitialPreference);
             if (!AcquireInstance(e.Args.Contains("--elevated")))
             {
                 Shutdown();
@@ -41,7 +43,8 @@ public partial class App : Application
         }
         catch (Exception error)
         {
-            MessageBox.Show(error.Message, "Envo", MessageBoxButton.OK, MessageBoxImage.Error);
+            string fallback = e.Args.FirstOrDefault() == "--hosts-elevated" ? "HostsFailed" : "StartupFailed";
+            MessageBox.Show(Explain(error, fallback), "Envo", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
         }
     }
@@ -84,7 +87,7 @@ public partial class App : Application
         }
         catch (UnauthorizedAccessException)
         {
-            MessageBox.Show("Envo is already running as administrator. Open it from the notification area",
+            MessageBox.Show(Text("AlreadyElevated"),
                 "Envo", MessageBoxButton.OK, MessageBoxImage.Information);
             return false;
         }

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -12,9 +13,27 @@ public partial class MainWindow
     internal async Task SelfCheckAsync()
     {
         Show();
+        VerifyChineseResources();
+        if (Localization.Language != "zh-CN" || PageTitle.Text != "网络概览")
+            throw new InvalidOperationException("The installed client did not inherit its Chinese installation language");
+
+        Navigate("Settings");
+        LanguageChoice.SelectedIndex = 2;
+        bool savedEnglish = SaveSettings();
+        await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.DataBind);
+        if (!savedEnglish || PageTitle.Text != "Settings" || AutomationProperties.GetName(NavSettings) != "Settings")
+            throw new InvalidOperationException("The English language choice did not update the window");
+        LanguageChoice.SelectedIndex = 1;
+        MinimumGain.Text = "１０";
+        bool savedChinese = SaveSettings();
+        await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.DataBind);
+        if (!savedChinese || PageTitle.Text != "设置" || AutomationProperties.GetName(NavSettings) != "设置" ||
+            store.Read<ScanSettings>("settings.json") is not { Language: "zh-CN", MinimumGain: 10 })
+            throw new InvalidOperationException("The Chinese language choice did not update or persist");
+
         Navigate("Cloudflare");
         var addresses = await Dns.GetHostAddressesAsync("speed.cloudflare.com", AddressFamily.InterNetwork);
-        var ranges = Path.Combine(store.DirectoryPath, "ranges.txt");
+        var ranges = Path.Combine(store.DirectoryPath, "测速 网段.txt");
         await File.WriteAllLinesAsync(ranges, addresses.Select(ip => ip.ToString()));
         settings = settings with
         {
