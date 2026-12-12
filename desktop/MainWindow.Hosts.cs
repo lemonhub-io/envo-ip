@@ -98,7 +98,12 @@ public partial class MainWindow
         hostsChange = CompleteEditAsync();
         UpdateActions();
         try { await hostsChange; }
-        finally { hostsChange = null; UpdateActions(); }
+        finally
+        {
+            hostsChange = null;
+            UpdateActions();
+            ArmSchedule();
+        }
 
         async Task CompleteEditAsync()
         {

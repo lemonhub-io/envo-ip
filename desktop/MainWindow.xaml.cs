@@ -13,7 +13,7 @@ public partial class MainWindow : Window
 {
     private readonly Engine engine = new();
     private readonly LocalStore store;
-    private readonly DispatcherTimer scheduler = new() { Interval = TimeSpan.FromSeconds(2) };
+    private readonly DispatcherTimer scheduler = new();
     private readonly WinForms.NotifyIcon tray;
     private readonly System.Drawing.Icon trayIcon;
     private readonly bool administrator = Engine.IsAdministrator;
@@ -75,7 +75,7 @@ public partial class MainWindow : Window
     {
         tray.Visible = startInTray || settings.KeepInTray || AnyScheduled || settings.StartWithWindows;
         if (!startInTray) Show();
-        scheduler.Start();
+        ArmSchedule();
         UpdateStatus();
     }
 
@@ -95,14 +95,29 @@ public partial class MainWindow : Window
         return last?.Finished.AddMinutes(Math.Max(1, settings.IntervalMinutes)) ?? DateTimeOffset.MinValue;
     }
 
+    private DateTimeOffset NextDue() =>
+        Enum.GetValues<ScanTarget>().Where(settings.Scheduled).Select(Due).Min();
+
+    private void ArmSchedule()
+    {
+        scheduler.Stop();
+        if (quitting || Busy || !AnyScheduled) return;
+        double wait = (NextDue() - DateTimeOffset.UtcNow).TotalSeconds;
+        scheduler.Interval = TimeSpan.FromSeconds(Math.Clamp(wait, 1, 60));
+        scheduler.Start();
+    }
+
     private async void ScheduleTick(object? sender, EventArgs args)
     {
+        scheduler.Stop();
         UpdateStatus();
         if (Busy || quitting) return;
         var targets = Enum.GetValues<ScanTarget>().Where(target =>
             settings.Scheduled(target) && Due(target) <= DateTimeOffset.UtcNow).OrderBy(Due).ToArray();
         if (targets.Length > 0)
             await StartScans(targets);
+        else
+            ArmSchedule();
     }
 
     private async Task StartScans(ScanTarget[] targets, ScanDepth? depth = null)
@@ -111,6 +126,7 @@ public partial class MainWindow : Window
         activeScan = RunScans(targets, settings, depth);
         await activeScan;
         activeScan = null;
+        ArmSchedule();
     }
 
     private async Task RunScans(ScanTarget[] targets, ScanSettings options, ScanDepth? depth)
@@ -242,16 +258,14 @@ public partial class MainWindow : Window
     private void UpdateStatus(ScanTarget? target = null)
     {
         SidebarStatus.Text = target is null ? scanCancellation is null ? "Ready to scan" : "Scan in progress" : $"Scanning {target}";
-        StatusDot.SetResourceReference(ShapeFill, scanCancellation is null ? "Positive" : "Accent");
+        StatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, scanCancellation is null ? "Positive" : "Accent");
         if (AnyScheduled)
         {
-            var next = Enum.GetValues<ScanTarget>().Where(settings.Scheduled).Select(Due).Min();
+            var next = NextDue();
             SidebarSchedule.Text = next <= DateTimeOffset.UtcNow ? "Scheduled scan due" : $"Next scan at {next.LocalDateTime:t}";
         }
         else SidebarSchedule.Text = "Schedule off";
     }
-
-    private static DependencyProperty ShapeFill => System.Windows.Shapes.Shape.FillProperty;
 
     private async void RunCurrent(object sender, RoutedEventArgs args)
     {
@@ -284,7 +298,7 @@ public partial class MainWindow : Window
     {
         if (quitting) return;
         args.Cancel = true;
-        if (settings.KeepInTray || AnyScheduled || settings.StartWithWindows)
+        if (settings.KeepInTray || AnyScheduled)
         {
             tray.Visible = true;
             Hide();

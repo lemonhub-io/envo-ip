@@ -1,0 +1,50 @@
+name: Release Windows desktop
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Successful Windows desktop workflow run ID
+        required: true
+        type: string
+      version:
+        description: Desktop version such as 0.5.0
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BUILD_RUN: ${{ inputs.build_run }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Publish the verified Windows bundles
+        shell: bash
+        run: |
+          [[ $BUILD_RUN =~ ^[0-9]+$ && $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          revision="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" |
+            jq -er --arg repo "$GITHUB_REPOSITORY" '
+              select(.conclusion == "success" and .head_repository.full_name == $repo
+                and .head_branch == "main" and .path == ".github/workflows/windows.yml")
+              | .head_sha')"
+          gh run download "$BUILD_RUN" --repo "$GITHUB_REPOSITORY" --name envo-windows-x64 --dir release
+          gh run download "$BUILD_RUN" --repo "$GITHUB_REPOSITORY" --name envo-windows-evidence --dir evidence
+          (cd release && sha256sum --check SHA256SUMS.txt)
+          {
+            printf '%s\n\n' 'Envo for Windows 11 x64 with a native desktop interface and the bundled Rust engine.'
+            printf '%s\n' '- Cloudflare and GitHub route scans, verified IP rankings, history, and JSON export'
+            printf '%s\n' '- Tray scheduling, optional launch at sign-in, and administrator-controlled hosts management'
+            printf '%s\n\n' '- Light, dark, and system appearance'
+            printf '%s\n\n' 'Use the installer for a Start menu shortcut or extract the complete portable ZIP. The installer is unsigned.'
+            printf '[Windows build and installation check](https://github.com/%s/actions/runs/%s)\n' "$GITHUB_REPOSITORY" "$BUILD_RUN"
+          } > release-notes.md
+          gh release create "windows-v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$revision" \
+            --title "Envo for Windows $VERSION" --notes-file release-notes.md \
+            release/Envo-Setup-win-x64.exe release/Envo-Portable-win-x64.zip release/SHA256SUMS.txt evidence/envo-windows.png

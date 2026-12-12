@@ -29,6 +29,7 @@ jobs:
         run: |
           rustup toolchain install 1.90.0 --profile minimal
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:RUSTFLAGS = '-C target-feature=+crt-static'
           cargo +1.90.0 build --release --locked --target x86_64-pc-windows-msvc
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 

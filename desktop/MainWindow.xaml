@@ -26,7 +26,7 @@
     </StackPanel>
     <DockPanel Grid.Row="1" Margin="15,5,15,17">
       <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,31">
-        <Image Source="Assets/Envo.ico" Width="37" Height="37"/>
+        <Image Source="Assets/Envo.png" Width="37" Height="37"/>
         <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
           <TextBlock Text="Envo" FontFamily="Segoe UI Variable Display, Segoe UI" FontWeight="Bold" FontSize="23"/>
           <TextBlock Text="Network optimizer" Style="{StaticResource MutedText}" FontSize="11"/>

@@ -84,6 +84,7 @@ public partial class MainWindow
             Palette.Apply(settings.Theme);
             tray.Visible = settings.KeepInTray || AnyScheduled || settings.StartWithWindows;
             UpdateStatus();
+            ArmSchedule();
             Notice("Settings saved");
             return true;
         }

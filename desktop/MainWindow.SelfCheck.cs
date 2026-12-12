@@ -21,11 +21,20 @@ public partial class MainWindow
             CloudflareRanges = ranges,
             CloudflareSamples = Math.Min(2, addresses.Length),
             CloudflareDownloadMiB = 1,
-            Depth = ScanDepth.Quick
+            Depth = ScanDepth.Quick,
+            ScheduleCloudflare = true
         };
 
-        RunButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
-        await (activeScan ?? throw new InvalidOperationException("The scan button did not start the engine"));
+        var triggered = new TaskCompletionSource();
+        void CaptureTick(object? sender, EventArgs args) => triggered.TrySetResult();
+        scheduler.Tick += CaptureTick;
+        ArmSchedule();
+        await triggered.Task.WaitAsync(TimeSpan.FromSeconds(8));
+        scheduler.Tick -= CaptureTick;
+        await (activeScan ?? throw new InvalidOperationException("The schedule did not start the engine"));
+        settings = settings with { ScheduleCloudflare = false };
+        scheduler.Stop();
+        UpdateStatus();
         if (cloudflare is null || recent.FirstOrDefault() is not { Success: true } ||
             RoutesGrid.Items.Count == 0 || cloudflare.Selected.DownloadMbps <= 0 ||
             !File.Exists(store.ReportPath(ScanTarget.Cloudflare)))

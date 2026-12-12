@@ -16,7 +16,6 @@
   <SolidColorBrush x:Key="HeroSecondary" Color="#DFE8FF"/>
 
   <Style TargetType="TextBlock">
-    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
     <Setter Property="LineHeight" Value="20"/>
   </Style>
   <Style x:Key="MutedText" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">

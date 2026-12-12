@@ -108,7 +108,7 @@ public partial class MainWindow
             string screening = cf.Screening.Mode switch
             {
                 "history" => $"Adaptive screening  ·  {cf.Screening.Skipped:N0} subnets deferred",
-                "fallback" => "Broad screening after adaptive fallback",
+                "recovery" => "Broad screening after adaptive fallback",
                 _ => $"{cf.Candidates:N0} sampled IPs"
             };
             RouteSummary.Text = $"{screening}  ·  {cf.HttpsVerified:N0} HTTPS verified  ·  {cf.ElapsedMs / 1000:0.0} s  ·  {new Uri(cf.Origin).IdnHost}";
