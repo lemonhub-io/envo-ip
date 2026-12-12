@@ -56,13 +56,15 @@ Filename: "{app}\Envo.exe"; Description: "{cm:LaunchEnvo}"; Flags: nowait postin
 
 [Code]
 function IsUpgradeInPlace: Boolean;
-const
-  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Envo.NetworkOptimizer_is1';
 var
   PreviousDirectory: String;
 begin
   Result :=
-    RegQueryStringValue(HKCU, UninstallKey, 'Inno Setup: App Path', PreviousDirectory) and
+    RegQueryStringValue(
+      HKCU,
+      'Software\Microsoft\Windows\CurrentVersion\Uninstall\Envo.NetworkOptimizer_is1',
+      'Inno Setup: App Path',
+      PreviousDirectory) and
     PathSame(PreviousDirectory, ExpandConstant('{app}'));
 end;
 
