@@ -41,6 +41,7 @@ async fn main() -> ExitCode {
 
 async fn run(cli: Cli) -> Result<()> {
     match cli.command {
+        Command::Hosts { command } => hosts::run(command),
         Command::Github { command } => github::run(command).await,
         Command::Scan {
             mut options,
@@ -75,6 +76,12 @@ async fn run(cli: Cli) -> Result<()> {
             Ok(())
         }
         Command::ClearHosts { hosts, hosts_file } => HostsFile::new(hosts_file)?.clear(&hosts),
+    }
+}
+
+fn progress(stage: &str, detail: impl std::fmt::Display) {
+    if std::env::var_os("ENVO_DESKTOP_PROGRESS").as_deref() == Some(std::ffi::OsStr::new("1")) {
+        eprintln!("envo-progress:{stage}:{detail}");
     }
 }
 

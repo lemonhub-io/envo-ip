@@ -11,7 +11,7 @@ use std::{
 };
 
 use anyhow::{Context, Result, ensure};
-use clap::{Args, Subcommand, value_parser};
+use clap::{Args, Subcommand, ValueEnum, value_parser};
 use futures_util::{StreamExt, stream};
 use ipnet::IpNet;
 use rand::{SeedableRng, rngs::SmallRng, seq::SliceRandom};
@@ -65,9 +65,15 @@ pub struct Options {
     /// Include a GitHub service group
     #[arg(long = "service", value_enum)]
     services: Vec<Service>,
+    /// Include every built-in service, plus specified hostnames
+    #[arg(long, conflicts_with = "services")]
+    all_services: bool,
     /// Include a concrete GitHub hostname such as owner.github.io
     #[arg(long = "domain", value_parser = hostname)]
     domains: Vec<String>,
+    /// Omit both Gist hostnames from the scan
+    #[arg(long)]
+    exclude_gist: bool,
     /// Add an IP candidate as HOSTNAME=IP
     #[arg(long = "seed", value_parser = parse_seed)]
     seeds: Vec<(String, IpAddr)>,
@@ -266,11 +272,29 @@ struct Work {
 
 async fn scan(options: &Options, prior: &BTreeMap<String, IpAddr>) -> Result<Report> {
     let started = Instant::now();
+    crate::progress("discovery", "");
     let (meta, meta_error) = match probe::fetch_meta(prior.get("api.github.com").copied()).await {
         Ok(meta) => (meta, None),
         Err(error) => (Meta::default(), Some(format!("{error:#}"))),
     };
-    let targets = catalog::targets(&options.services, &options.domains, &meta)?;
+    let services = if options.all_services {
+        Service::value_variants()
+    } else {
+        &options.services
+    };
+    let mut targets = catalog::targets(services, &options.domains, &meta)?;
+    if options.exclude_gist {
+        targets.retain(|target| {
+            !matches!(
+                target.domain.as_str(),
+                "gist.github.com" | "gist.githubusercontent.com"
+            )
+        });
+        ensure!(
+            !targets.is_empty(),
+            "no GitHub hostnames remain after excluding Gist"
+        );
+    }
     ensure!(
         options
             .seeds
@@ -329,9 +353,16 @@ async fn scan(options: &Options, prior: &BTreeMap<String, IpAddr>) -> Result<Rep
         usize::from(options.concurrency),
         &meta,
     )?;
+    let target_count = work.len();
+    let mut finished = 0;
+    crate::progress("services", format_args!("0/{target_count}"));
     let mut routes = stream::iter(work)
         .map(|work| rank(work, &prober, options, &release))
         .buffer_unordered(4)
+        .inspect(|_| {
+            finished += 1;
+            crate::progress("services", format_args!("{finished}/{target_count}"));
+        })
         .collect::<Vec<_>>()
         .await;
     routes.sort_unstable_by(|left, right| left.domain.cmp(&right.domain));

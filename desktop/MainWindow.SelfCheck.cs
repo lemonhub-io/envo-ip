@@ -1,0 +1,61 @@
+using System.Net;
+using System.Net.Sockets;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+
+namespace Envo;
+
+public partial class MainWindow
+{
+    internal async Task SelfCheckAsync()
+    {
+        Show();
+        Navigate("Cloudflare");
+        var addresses = await Dns.GetHostAddressesAsync("speed.cloudflare.com", AddressFamily.InterNetwork);
+        var ranges = Path.Combine(store.DirectoryPath, "ranges.txt");
+        await File.WriteAllLinesAsync(ranges, addresses.Select(ip => ip.ToString()));
+        settings = settings with
+        {
+            CloudflareRanges = ranges,
+            CloudflareSamples = Math.Min(2, addresses.Length),
+            CloudflareDownloadMiB = 1,
+            Depth = ScanDepth.Quick
+        };
+
+        RunButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        await (activeScan ?? throw new InvalidOperationException("The scan button did not start the engine"));
+        if (cloudflare is null || recent.FirstOrDefault() is not { Success: true } ||
+            RoutesGrid.Items.Count == 0 || cloudflare.Selected.DownloadMbps <= 0 ||
+            !File.Exists(store.ReportPath(ScanTarget.Cloudflare)))
+        {
+            throw new InvalidOperationException("No ranked route in the Windows client · " + StatusMessage.Text);
+        }
+
+        var original = "# Windows hosts fixture\r\n127.0.0.1 localhost\r\n";
+        var alternate = Path.Combine(store.DirectoryPath, "hosts");
+        await File.WriteAllTextAsync(alternate, original);
+        var entries = ProposedMappings(ScanTarget.Cloudflare);
+        await engine.RunAsync([.. Engine.ApplyArguments(entries), "--hosts-file", alternate], CancellationToken.None);
+        var written = await engine.ListHostsAsync(path: alternate);
+        if (!written.SequenceEqual(entries))
+            throw new InvalidOperationException("The selected route did not round trip through the hosts file");
+        await engine.RunAsync(["clear-hosts", "--hosts-file", alternate], CancellationToken.None);
+        if (await File.ReadAllTextAsync(alternate) != original)
+            throw new InvalidOperationException("Clearing mappings did not preserve the unmanaged hosts file");
+
+        Navigate("Overview");
+        await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle);
+        var bitmap = new RenderTargetBitmap((int)ActualWidth, (int)ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(this);
+        var png = new PngBitmapEncoder();
+        png.Frames.Add(BitmapFrame.Create(bitmap));
+        using var image = File.Create(Path.Combine(store.DirectoryPath, "envo-windows.png"));
+        png.Save(image);
+        quitting = true;
+        tray.ContextMenuStrip?.Dispose();
+        tray.Dispose();
+        trayIcon.Dispose();
+    }
+}

@@ -240,6 +240,7 @@ impl Scanner {
         mut history: Option<&mut History>,
         now: u64,
     ) -> Result<Measurements> {
+        crate::progress("tcp", ips.len());
         let tcp_start = Instant::now();
         let attempts: Vec<_> = stream::iter(ips.iter().copied())
             .map(|ip| async move { (ip, self.probe.tcp(ip, seeds.contains(&ip)).await) })
@@ -278,6 +279,7 @@ impl Scanner {
             );
         }
         let order = verification_order(&tcp, &verify_seeds, self.https_candidates);
+        crate::progress("https", order.len());
         let https_attempted = order.len();
         let checks = stream::iter(order)
             .map(|index| {
@@ -331,6 +333,7 @@ impl Scanner {
         now: u64,
     ) -> Result<Report> {
         let started = Instant::now();
+        crate::progress("discovery", "");
         let Screened {
             candidates,
             ipv4_subnets,
@@ -347,6 +350,7 @@ impl Scanner {
             .map(|index| Trial::new(&eligible[index]))
             .collect();
         let mut first_error = None;
+        crate::progress("download", trials.len());
         for trial in &mut trials {
             if let Err(error) = trial.run(&self.probe).await {
                 first_error.get_or_insert(error);
@@ -444,6 +448,10 @@ impl Scanner {
             .collect();
         let mut speeds = vec![None; order.len()];
         for round in 0..self.confirm_rounds {
+            crate::progress(
+                "confirm",
+                format_args!("{}/{}", round + 1, self.confirm_rounds),
+            );
             for offset in 0..order.len() {
                 let slot = (usize::from(round) + offset) % order.len();
                 speeds[slot] = trials[order[slot]].run(&self.probe).await.ok();

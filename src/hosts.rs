@@ -2,17 +2,59 @@ use std::{
     collections::BTreeMap,
     ffi::OsString,
     fs::{self, File, OpenOptions},
-    io::{Read, Write},
+    io::{self, Read, Write},
     net::IpAddr,
     path::{Path, PathBuf},
 };
 
 use anyhow::{Context, Result, anyhow, ensure};
+use clap::Subcommand;
 use tempfile::NamedTempFile;
 
 const BEGIN: &str = "# BEGIN ENVO HOSTS";
 const END: &str = "# END ENVO HOSTS";
 const BOM: &[u8] = b"\xef\xbb\xbf";
+
+#[derive(Subcommand)]
+pub enum Command {
+    /// Print the Envo-managed entries as JSON
+    List {
+        #[arg(long)]
+        hosts_file: Option<PathBuf>,
+    },
+    /// Apply entries from a verified scan to the Envo-managed block
+    Apply {
+        #[arg(long, value_parser = parse_entry, required = true)]
+        entry: Vec<(String, IpAddr)>,
+        #[arg(long)]
+        hosts_file: Option<PathBuf>,
+    },
+}
+
+pub fn run(command: Command) -> Result<()> {
+    match command {
+        Command::List { hosts_file } => {
+            let file = HostsFile::new(hosts_file)?;
+            let document = Document::parse(&fs::read(&file.path)?)?;
+            let mut output = io::stdout().lock();
+            serde_json::to_writer(&mut output, &document.entries)?;
+            writeln!(output)?;
+            Ok(())
+        }
+        Command::Apply { entry, hosts_file } => {
+            let count = entry.len();
+            let entries: BTreeMap<_, _> = entry.into_iter().collect();
+            ensure!(entries.len() == count, "duplicate mapping hostname");
+            HostsFile::new(hosts_file)?.apply_mappings(&entries)
+        }
+    }
+}
+
+fn parse_entry(raw: &str) -> Result<(String, IpAddr), String> {
+    let (name, ip) = raw.split_once('=').ok_or("expected HOSTNAME=IP")?;
+    let ip = ip.parse().map_err(|_| "expected a valid IP address")?;
+    Ok((hostname(name)?, ip))
+}
 
 pub fn hostname(raw: &str) -> Result<String, String> {
     let name = raw.strip_suffix('.').unwrap_or(raw);

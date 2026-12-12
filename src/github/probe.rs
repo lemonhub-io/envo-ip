@@ -187,7 +187,22 @@ impl Prober {
             .context("GitHub's public SSH host key is unavailable")?;
         let known_path = known.path().display().to_string().replace('\\', "/");
         let start = Instant::now();
-        let output = Command::new("ssh")
+        #[cfg(windows)]
+        let mut command = {
+            let win = std::env::var_os("SystemRoot").context("missing SystemRoot")?;
+            let ssh = std::path::PathBuf::from(win).join("System32/OpenSSH/ssh.exe");
+            ensure!(
+                ssh.is_file(),
+                "enable the Windows OpenSSH Client optional feature"
+            );
+            let mut command = Command::new(ssh);
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            command.creation_flags(CREATE_NO_WINDOW);
+            command
+        };
+        #[cfg(not(windows))]
+        let mut command = Command::new("ssh");
+        let output = command
             .kill_on_drop(true)
             .env("LC_ALL", "C")
             .stdin(Stdio::null())

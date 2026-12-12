@@ -2,6 +2,21 @@
 
 Envo measures Cloudflare and GitHub service IPs from the network where it runs and confirms whether a candidate is worth switching to.
 
+## Windows desktop
+
+Download the x64 installer or portable ZIP from [Envo releases](https://github.com/lemonhub-io/envo/releases). The packages include the Rust engine and .NET runtime for Windows 11 x64. Extract the entire ZIP to a permanent folder if using the portable client. GitHub SSH verification uses the Windows OpenSSH Client optional feature.
+
+- **Overview** shows the last verified routes, throughput history, and recent scans.
+- **Cloudflare and GitHub** offer independent scans, filters, IP copying, JSON export, and verified hosts updates. Adaptive Cloudflare scans reuse learned routing history. GitHub defaults to core services and skips Gist. Settings offer all services or custom hostnames.
+- **Settings** controls scan depth, address families, service targets, scheduled scans, system theme, tray operation, and optional launch at sign-in. Scheduled scans wait for prior work to finish. Closing a window with an enabled schedule keeps Envo running in the notification area. Use **Quit Envo** in the tray menu to stop it.
+- **Hosts** shows and removes Envo-managed entries. Manual edits request Windows administrator approval. For unattended writes in the current session, enable **Automatically apply verified routes** and use **Restart as administrator** from an administrator account. The sign-in option starts ordinary scanning. Remove any mappings you no longer need before uninstalling.
+
+Reports, preferences, and scan history are stored in `%LOCALAPPDATA%\Envo`. A Cloudflare hosts update targets the hostname of the tested HTTPS URL. GitHub updates require a confirmed improvement or verified fallback. Reachability can change as the network changes.
+
+The [Windows workflow](https://github.com/lemonhub-io/envo/actions/workflows/windows.yml) builds the installer and portable bundle and checks the installed client. For source builds on Windows, build the Rust CLI with `cargo build --release --locked`, publish `desktop/Envo.csproj` with the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), and place the Rust binary at `engine\envo.exe` beside the published `Envo.exe`.
+
+## Command line
+
 ```sh
 cargo install --locked --path .
 envo scan --output envo.json

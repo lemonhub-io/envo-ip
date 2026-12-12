@@ -1,0 +1,77 @@
+name: Windows desktop
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'desktop/**'
+      - 'src/**'
+      - 'Cargo.*'
+      - '.github/workflows/windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build and package the Windows client
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.90.0 --profile minimal
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo +1.90.0 build --release --locked --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+          $package = Join-Path $PWD 'target\desktop-package'
+          $dist = New-Item -ItemType Directory -Force 'target\desktop-dist'
+          dotnet publish desktop/Envo.csproj -c Release -r win-x64 --self-contained true -p:DebugType=None -o $package
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force "$package\engine" | Out-Null
+          Copy-Item 'target\x86_64-pc-windows-msvc\release\envo.exe' "$package\engine\envo.exe"
+          $version = ([xml](Get-Content -Raw desktop/Envo.csproj)).Project.PropertyGroup.Version
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          & $iscc "/DAppVersion=$version" "/DPackage=$package" "/DDestination=$($dist.FullName)" desktop/installer.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Compress-Archive -Path "$package\*" -DestinationPath "$dist\Envo-Portable-win-x64.zip"
+          Get-ChildItem "$dist\*.exe","$dist\*.zip" | Get-FileHash -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLowerInvariant())  $(Split-Path $_.Path -Leaf)" } |
+            Set-Content "$dist\SHA256SUMS.txt" -Encoding ascii
+      - name: Verify the installed client on Windows
+        timeout-minutes: 3
+        shell: pwsh
+        run: |
+          $dist = Join-Path $PWD 'target\desktop-dist'
+          $install = Join-Path $env:RUNNER_TEMP 'Envo installed'
+          $evidence = New-Item -ItemType Directory -Force 'target\desktop-evidence'
+          $setup = Start-Process "$dist\Envo-Setup-win-x64.exe" -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', ('/DIR="{0}"' -f $install)) -Wait -PassThru
+          if ($setup.ExitCode) { throw "Installer exited with $($setup.ExitCode)" }
+          $client = Start-Process "$install\Envo.exe" -ArgumentList ('--self-check "{0}"' -f $evidence.FullName) -PassThru
+          if (!$client.WaitForExit(100000)) {
+            Stop-Process -Id $client.Id -Force
+            throw "Windows client did not finish its self-check"
+          }
+          if (Test-Path "$evidence\error.txt") { Get-Content "$evidence\error.txt" }
+          if ($client.ExitCode -or !(Test-Path "$evidence\envo-windows.png")) {
+            throw "Windows client self-check failed with exit code $($client.ExitCode)"
+          }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: envo-windows-x64
+          path: target/desktop-dist/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: envo-windows-evidence
+          path: target/desktop-evidence/
+          if-no-files-found: ignore

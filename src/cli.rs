@@ -11,6 +11,11 @@ pub struct Cli {
 
 #[derive(Subcommand)]
 pub enum Command {
+    /// Read or write Envo's managed hosts entries
+    Hosts {
+        #[command(subcommand)]
+        command: crate::hosts::Command,
+    },
     /// Discover and optimize GitHub service routes
     Github {
         #[command(subcommand)]
