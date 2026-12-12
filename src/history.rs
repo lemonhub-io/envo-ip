@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     probe::{Eligible, TcpSample},
+    region::Focus,
     report::{Screening, save_snapshot},
     sample::ipv4_subnet,
 };
@@ -194,6 +195,7 @@ impl History {
         seeds: usize,
         budget: usize,
         now: u64,
+        focus: Focus,
         in_scope: impl Fn(&IpAddr) -> bool,
     ) -> (Vec<IpAddr>, Screening) {
         let mut colo_costs: HashMap<&str, Vec<f64>> = HashMap::new();
@@ -223,15 +225,10 @@ impl History {
             }
             if let Some(cost) = subnet.tcp.cost() {
                 let verified = fresh(subnet.https_at, now);
-                let pop = if fresh(subnet.verified_at, now) && subnet.verified_ip.is_some() {
-                    subnet
-                        .colo
-                        .as_deref()
-                        .and_then(|colo| colo_costs.get(colo))
-                        .copied()
-                } else {
-                    None
-                };
+                let observed = (fresh(subnet.verified_at, now) && subnet.verified_ip.is_some())
+                    .then(|| subnet.colo.as_deref())
+                    .flatten();
+                let pop = observed.and_then(|colo| colo_costs.get(colo)).copied();
                 let mut cost = (3.0 * cost + pop.unwrap_or(cost)) / 4.0;
                 if verified && subnet.https.replies == 0 {
                     // A reachable socket is less useful when the target has repeatedly failed TLS or HTTP.
@@ -246,20 +243,24 @@ impl History {
                             && in_scope(previous)
                     })
                     .unwrap_or(ip);
-                ranks.push((index, representative, cost));
+                ranks.push((index, representative, cost, focus.tier(observed)));
             }
         }
-        ranks.sort_unstable_by(|a, b| a.2.total_cmp(&b.2).then_with(|| a.0.cmp(&b.0)));
+        ranks.sort_unstable_by(|a, b| {
+            a.3.cmp(&b.3)
+                .then_with(|| a.2.total_cmp(&b.2))
+                .then_with(|| a.0.cmp(&b.0))
+        });
 
         let open = budget - seeds;
         let priority_budget = open - open.div_ceil(4);
         let priority: Vec<_> = ranks.into_iter().take(priority_budget).collect();
-        let used: HashSet<_> = priority.iter().map(|&(index, _, _)| index).collect();
+        let used: HashSet<_> = priority.iter().map(|&(index, _, _, _)| index).collect();
         let mut chosen = ips[..seeds].to_vec();
         chosen.extend(
             priority
                 .iter()
-                .map(|&(_, representative, _)| representative),
+                .map(|&(_, representative, _, _)| representative),
         );
         let mut exploration: Vec<_> = ips
             .iter()

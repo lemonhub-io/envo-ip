@@ -31,7 +31,7 @@ envo watch --interval 30m --output envo.json
 envo github scan --all-services --exclude-gist --output envo-github.json
 ```
 
-首轮 Cloudflare 扫描覆盖公开 IPv4 网段。后续扫描会参考同一 HTTPS 源站的路由历史，同时保留部分采样预算探索其他网段。使用 `--full-scan` 刷新全量覆盖。报告中的 `selected_ip` 为最终优选地址，`best_ip` 为实测下载速率最高的地址。可使用 `--url` 指定自己的 HTTPS 下载地址。
+首轮 Cloudflare 扫描覆盖公开 IPv4 网段。后续扫描会参考同一 HTTPS 源站的路由历史，同时保留部分采样预算探索其他网段。检测到当前网络位于中国大陆时，优先选用香港、东京、大阪、新加坡、首尔和台北的接入点，这些接入点都不可用时才回退到其他地区。使用 `--full-scan` 刷新全量覆盖。报告中的 `selected_ip` 为最终优选地址，`best_ip` 为实测下载速率最高的地址。可使用 `--url` 指定自己的 HTTPS 下载地址。
 
 ```sh
 sudo envo watch --interval 30m --host edge.example.com --url https://edge.example.com/test.bin

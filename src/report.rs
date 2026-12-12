@@ -9,13 +9,15 @@ use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use tempfile::NamedTempFile;
 
-use crate::selection::Selection;
+use crate::{region::Place, selection::Selection};
 
 #[derive(Serialize)]
 pub struct Report {
     pub schema_version: u8,
     pub measured_at_unix: u64,
     pub origin: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub locale: Option<Place>,
     pub candidates: usize,
     pub ipv4_subnets: usize,
     pub screening: Screening,

@@ -381,6 +381,9 @@
   <data xml:space="preserve" name="HttpsVerified">
     <value>{0:N0} HTTPS verified</value>
   </data>
+  <data xml:space="preserve" name="ChinaOptimization">
+    <value>China optimization  Hong Kong  Tokyo  Osaka  Singapore  Seoul  Taipei</value>
+  </data>
   <data xml:space="preserve" name="Seconds">
     <value>{0:0.0} s</value>
   </data>

@@ -7,8 +7,10 @@ internal sealed record CloudflareResult(
     long MeasuredAtUnix, string Origin, int Candidates, int HttpsVerified, double ElapsedMs,
     string BestIp, string SelectedIp, Screening Screening, Selection Selection, CloudflareRoute[] Results)
 {
+    public Place? Locale { get; init; }
     public CloudflareRoute Selected => Results.First(route => route.Ip == SelectedIp);
 }
+internal sealed record Place(string Country, string? Colo, string? Optimization);
 internal sealed record Screening(string Mode, int Prioritized, int Explored, int Skipped);
 internal sealed record Selection(string? ReferenceIp, double? MedianPairedGainPercent, string Decision);
 internal sealed record CloudflareRoute(

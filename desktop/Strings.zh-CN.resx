@@ -381,6 +381,9 @@
   <data xml:space="preserve" name="HttpsVerified">
     <value>{0:N0} 个通过 HTTPS 验证</value>
   </data>
+  <data xml:space="preserve" name="ChinaOptimization">
+    <value>中国优化 优先香港 东京 大阪 新加坡 首尔 台北</value>
+  </data>
   <data xml:space="preserve" name="Seconds">
     <value>{0:0.0} 秒</value>
   </data>

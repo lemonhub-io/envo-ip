@@ -68,7 +68,9 @@ public partial class MainWindow
             HeroDetail.Text = $"{selected.Ip}{pop}";
             HeroUpdate.Text = Text("MeasuredAt", LocalStore.Timestamp(cf.MeasuredAtUnix).LocalDateTime);
             CloudflareOverview.Text = Text("HttpsLatency", selected.HttpsLatencyMs);
-            CloudflareOverviewDetail.Text = Text("VerifiedCandidates", cf.HttpsVerified, cf.Candidates);
+            CloudflareOverviewDetail.Text = cf.Locale is { Optimization: "china" }
+                ? string.Join("  ·  ", Text("VerifiedCandidates", cf.HttpsVerified, cf.Candidates), Text("ChinaOptimization"))
+                : Text("VerifiedCandidates", cf.HttpsVerified, cf.Candidates);
         }
         else HeroUnit.Visibility = Visibility.Collapsed;
 
@@ -118,7 +120,15 @@ public partial class MainWindow
                 "recovery" => Text("ScreeningRecovery"),
                 _ => Text("SampledIps", cf.Candidates)
             };
-            RouteSummary.Text = string.Join("  ·  ", screening, Text("HttpsVerified", cf.HttpsVerified), Text("Seconds", cf.ElapsedMs / 1000), new Uri(cf.Origin).IdnHost);
+            var summary = new List<string>
+            {
+                screening,
+                Text("HttpsVerified", cf.HttpsVerified),
+                Text("Seconds", cf.ElapsedMs / 1000),
+                new Uri(cf.Origin).IdnHost
+            };
+            if (cf.Locale is { Optimization: "china" }) summary.Add(Text("ChinaOptimization"));
+            RouteSummary.Text = string.Join("  ·  ", summary);
             routeRows = cf.Results.Select(row => new RouteRow(
                 row.Ip, row.Ip, row.DownloadMbps, row.HttpsLatencyMs,
                 row.Colos.Length > 0 ? string.Join(", ", row.Colos) : "—",

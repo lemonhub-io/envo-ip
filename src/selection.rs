@@ -171,13 +171,40 @@ pub fn verification_order(tcp: &[TcpSample], seeds: &[IpAddr], limit: usize) -> 
     order
 }
 
-pub fn shortlist(eligible: &[Eligible], reference: Option<usize>, limit: usize) -> Vec<usize> {
+pub fn shortlist(
+    eligible: &[Eligible],
+    reference: Option<usize>,
+    limit: usize,
+    prefer: impl Fn(Option<&str>) -> bool,
+) -> Vec<usize> {
     let mut chosen: Vec<_> = reference.into_iter().collect();
     let mut locations = HashSet::new();
     let mut networks = HashSet::new();
     if let Some(index) = reference {
         locations.extend(eligible[index].colo.as_deref());
         networks.insert(network(eligible[index].tcp.ip, 24, 48));
+    }
+    let biased = eligible.iter().any(|route| prefer(route.colo.as_deref()));
+    for (index, route) in eligible.iter().enumerate() {
+        if chosen.len() == limit {
+            return chosen;
+        }
+        let colo = route.colo.as_deref();
+        if Some(index) != reference
+            && (!biased || prefer(colo))
+            && colo.is_some_and(|colo| locations.insert(colo))
+        {
+            chosen.push(index);
+            networks.insert(network(route.tcp.ip, 24, 48));
+        }
+    }
+    for (index, route) in eligible.iter().enumerate() {
+        if chosen.len() == limit {
+            return chosen;
+        }
+        if prefer(route.colo.as_deref()) && !chosen.contains(&index) {
+            chosen.push(index);
+        }
     }
     for (index, route) in eligible.iter().enumerate() {
         if chosen.len() == limit {

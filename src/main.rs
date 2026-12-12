@@ -4,6 +4,7 @@ mod history;
 mod hosts;
 mod probe;
 mod ranges;
+mod region;
 mod report;
 mod sample;
 mod scan;

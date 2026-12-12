@@ -10,8 +10,9 @@ use futures_util::{StreamExt, stream};
 use crate::{
     cli::{Family, ScanOptions},
     history::History,
-    probe::{Eligible, Probe, Transfer},
+    probe::{Eligible, Probe, TcpSample, Transfer},
     ranges::RangeSource,
+    region::{self, Focus, Place},
     report::{RankedIp, Report, Screening},
     sample,
     selection::{
@@ -88,8 +89,13 @@ impl Scanner {
                 Vec::new()
             }
         };
-        let (ranges, system_ips) = tokio::join!(self.ranges.load(self.family), fetch_system);
+        let (ranges, system_ips, place) = tokio::join!(
+            self.ranges.load(self.family),
+            fetch_system,
+            region::detect()
+        );
         let ranges = ranges?;
+        let focus = place.as_ref().map(Place::focus).unwrap_or(Focus::Any);
         let stratify_ipv4 = matches!(&self.ranges, RangeSource::Cloudflare(_))
             && ranges
                 .iter()
@@ -153,7 +159,7 @@ impl Scanner {
         let cold = &pool[..pool.len().min(samples)];
         let (warm_ips, mut screening) = if warm && let Some(history) = history.as_ref() {
             let (ips, mut screening) =
-                history.prioritize(&pool, seeds.len(), self.warm_samples, now, includes);
+                history.prioritize(&pool, seeds.len(), self.warm_samples, now, focus, includes);
             screening.skipped = cold.len().saturating_sub(ips.len());
             (Some(ips), screening)
         } else {
@@ -179,12 +185,13 @@ impl Scanner {
                 screening.prioritized,
                 history.as_deref_mut(),
                 now,
+                focus,
             )
             .await;
         let (ips, measurements) = match measurement {
             Err(error) if warm && ips.len() < cold.len() => {
                 screening = full_screening("recovery", available_subnets, cold.len());
-                let recovered = self.measure(cold, &seeds, 0, history, now).await;
+                let recovered = self.measure(cold, &seeds, 0, history, now, focus).await;
                 (
                     cold,
                     recovered.with_context(|| format!("full screening after {error:#}"))?,
@@ -229,6 +236,7 @@ impl Scanner {
             https_attempted,
             eligible,
             reference,
+            place,
         })
     }
 
@@ -239,6 +247,7 @@ impl Scanner {
         prioritized: usize,
         mut history: Option<&mut History>,
         now: u64,
+        focus: Focus,
     ) -> Result<Measurements> {
         crate::progress("tcp", ips.len());
         let tcp_start = Instant::now();
@@ -280,26 +289,35 @@ impl Scanner {
         }
         let order = verification_order(&tcp, &verify_seeds, self.https_candidates);
         crate::progress("https", order.len());
-        let https_attempted = order.len();
-        let checks = stream::iter(order)
-            .map(|index| {
-                let route = tcp[index];
-                async move { (route.ip, self.probe.verify(route).await) }
-            })
-            .buffer_unordered(self.concurrency.min(MAX_HTTPS_CONCURRENCY))
-            .collect::<Vec<_>>()
+        let mut https_attempted = order.len();
+        let mut seen: HashSet<_> = order.iter().map(|&index| tcp[index].ip).collect();
+        let (mut eligible, mut first_error) = self
+            .verify_routes(
+                order.iter().map(|&index| tcp[index]).collect(),
+                &mut history,
+                now,
+            )
             .await;
-        let mut eligible = Vec::with_capacity(https_attempted);
-        let mut first_error = None;
-        for (ip, result) in checks {
-            if let Some(history) = history.as_deref_mut() {
-                history.record_https(ip, result.as_ref().ok(), now);
-            }
-            match result {
-                Ok(route) => eligible.push(route),
-                Err(error) => {
-                    first_error.get_or_insert(error);
+        if focus == Focus::China && !preferred_ready(&eligible, self.finalists) {
+            let pending: Vec<_> = tcp
+                .iter()
+                .copied()
+                .filter(|route| seen.insert(route.ip))
+                .collect();
+            let mut extra_budget = self.https_candidates;
+            for chunk in pending.chunks(16) {
+                if extra_budget == 0 || preferred_ready(&eligible, self.finalists) {
+                    break;
                 }
+                let take = chunk.len().min(extra_budget);
+                https_attempted += take;
+                extra_budget -= take;
+                crate::progress("https", https_attempted);
+                let (more, error) = self
+                    .verify_routes(chunk[..take].to_vec(), &mut history, now)
+                    .await;
+                first_error = first_error.or(error);
+                eligible.extend(more);
             }
         }
         if eligible.is_empty() {
@@ -309,13 +327,17 @@ impl Scanner {
                 ),
             );
         }
-        eligible.sort_unstable_by_key(|route| {
-            (
-                route.ttfb,
-                route.tcp.attempts - route.tcp.successes,
-                route.tcp.median,
-                route.tcp.ip,
-            )
+        eligible.sort_unstable_by(|left, right| {
+            focus
+                .prefers(right.colo.as_deref())
+                .cmp(&focus.prefers(left.colo.as_deref()))
+                .then_with(|| left.ttfb.cmp(&right.ttfb))
+                .then_with(|| {
+                    (left.tcp.attempts - left.tcp.successes)
+                        .cmp(&(right.tcp.attempts - right.tcp.successes))
+                })
+                .then_with(|| left.tcp.median.cmp(&right.tcp.median))
+                .then_with(|| left.tcp.ip.cmp(&right.tcp.ip))
         });
 
         Ok(Measurements {
@@ -343,8 +365,15 @@ impl Scanner {
             https_attempted,
             eligible,
             reference,
+            place,
         } = self.screen(previous, history, now).await?;
-        let ordered = shortlist(&eligible, reference.map(|(index, _)| index), self.finalists);
+        let focus = place.as_ref().map(Place::focus).unwrap_or(Focus::Any);
+        let ordered = shortlist(
+            &eligible,
+            reference.map(|(index, _)| index),
+            self.finalists,
+            |colo| focus.prefers(colo),
+        );
         let mut trials: Vec<_> = ordered
             .into_iter()
             .map(|index| Trial::new(&eligible[index]))
@@ -372,7 +401,7 @@ impl Scanner {
             comparisons: Vec::new(),
         };
         let selected = if reference.is_some() {
-            self.confirm(&mut trials, &mut selection).await?
+            self.confirm(&mut trials, &mut selection, focus).await?
         } else {
             None
         };
@@ -394,10 +423,21 @@ impl Scanner {
             return Err(first_error.context("no download completed")?)
                 .context(format!("all {downloads_attempted} HTTPS downloads failed"));
         };
+        let selected = selected.or_else(|| {
+            (focus == Focus::China)
+                .then(|| {
+                    results
+                        .iter()
+                        .find(|row| row.colos.iter().any(|colo| focus.prefers(Some(colo))))
+                })
+                .flatten()
+                .map(|row| row.ip)
+        });
         Ok(Report {
             schema_version: 2,
             measured_at_unix: SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs(),
             origin: self.origin().to_owned(),
+            locale: place,
             candidates,
             ipv4_subnets,
             screening,
@@ -418,10 +458,41 @@ impl Scanner {
         })
     }
 
+    async fn verify_routes(
+        &self,
+        routes: Vec<TcpSample>,
+        history: &mut Option<&mut History>,
+        now: u64,
+    ) -> (Vec<Eligible>, Option<anyhow::Error>) {
+        let checks = stream::iter(routes)
+            .map(|route| async move {
+                let ip = route.ip;
+                (ip, self.probe.verify(route).await)
+            })
+            .buffer_unordered(self.concurrency.min(MAX_HTTPS_CONCURRENCY))
+            .collect::<Vec<_>>()
+            .await;
+        let mut eligible = Vec::with_capacity(checks.len());
+        let mut first_error = None;
+        for (ip, result) in checks {
+            if let Some(history) = history.as_deref_mut() {
+                history.record_https(ip, result.as_ref().ok(), now);
+            }
+            match result {
+                Ok(route) => eligible.push(route),
+                Err(error) => {
+                    first_error.get_or_insert(error);
+                }
+            }
+        }
+        (eligible, first_error)
+    }
+
     async fn confirm(
         &self,
         trials: &mut [Trial<'_>],
         selection: &mut Selection,
+        focus: Focus,
     ) -> Result<Option<IpAddr>> {
         let mut alternatives: Vec<_> = trials
             .iter()
@@ -429,6 +500,9 @@ impl Scanner {
             .skip(1)
             .filter_map(|(index, trial)| Some((index, trial.transfers.first()?.download_mbps())))
             .collect();
+        if focus == Focus::China {
+            alternatives.retain(|(index, _)| focus.prefers(trials[*index].route.colo.as_deref()));
+        }
         alternatives.sort_unstable_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
         if alternatives.is_empty() {
             return Ok((!trials[0].transfers.is_empty()).then(|| trials[0].ip()));
@@ -463,7 +537,7 @@ impl Scanner {
                 });
             }
         }
-        let comparisons = order
+        let mut comparisons: Vec<_> = order
             .iter()
             .skip(1)
             .zip(pairs)
@@ -471,6 +545,19 @@ impl Scanner {
                 Comparison::evaluate(trials[index].ip(), rounds, self.min_gain_percent)
             })
             .collect();
+        if focus == Focus::China && !focus.prefers(trials[0].route.colo.as_deref()) {
+            for comparison in &mut comparisons {
+                let required = comparison.pairs.len() / 2 + 1;
+                if comparison.challenger_successes >= required
+                    && trials.iter().any(|trial| {
+                        trial.ip() == comparison.challenger_ip
+                            && focus.prefers(trial.route.colo.as_deref())
+                    })
+                {
+                    comparison.decision = Decision::ConfirmedGain;
+                }
+            }
+        }
         let challenger = selection.choose(comparisons);
         ensure!(
             challenger.is_some() || !trials[0].transfers.is_empty(),
@@ -489,6 +576,7 @@ struct Screened {
     https_attempted: usize,
     eligible: Vec<Eligible>,
     reference: Option<(usize, ReferenceSource)>,
+    place: Option<Place>,
 }
 
 struct Measurements {
@@ -496,6 +584,14 @@ struct Measurements {
     tcp_scan_ms: f64,
     https_attempted: usize,
     eligible: Vec<Eligible>,
+}
+
+fn preferred_ready(eligible: &[Eligible], wanted: usize) -> bool {
+    eligible
+        .iter()
+        .filter(|route| Focus::China.prefers(route.colo.as_deref()))
+        .count()
+        >= wanted
 }
 
 fn full_screening(mode: &'static str, available_subnets: usize, candidates: usize) -> Screening {
