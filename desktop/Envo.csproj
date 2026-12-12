@@ -7,7 +7,9 @@
     <Nullable>enable</Nullable>
     <ApplicationIcon>Assets/Envo.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.5.1</Version>
+    <Version>0.5.2</Version>
+    <AssemblyTitle>Envo IP</AssemblyTitle>
+    <Product>Envo IP</Product>
     <NeutralLanguage>en</NeutralLanguage>
   </PropertyGroup>
   <ItemGroup>

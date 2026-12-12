@@ -13,6 +13,8 @@ public partial class MainWindow
     internal async Task SelfCheckAsync()
     {
         Show();
+        if (Title != "Envo IP" || tray.Text != Title)
+            throw new InvalidOperationException("The window and tray should display Envo IP");
         VerifyChineseResources();
         if (Localization.Language != "zh-CN" || PageTitle.Text != "网络概览")
             throw new InvalidOperationException("The installed client did not inherit its Chinese installation language");

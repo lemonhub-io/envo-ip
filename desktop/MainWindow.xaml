@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         xmlns:local="clr-namespace:Envo"
-        Title="Envo" Icon="Assets/Envo.ico" Width="1160" Height="790" MinWidth="880" MinHeight="625"
+        Title="{x:Static local:App.DisplayName}" Icon="Assets/Envo.ico" Width="1160" Height="790" MinWidth="880" MinHeight="625"
         WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
         Background="{DynamicResource Canvas}" Foreground="{DynamicResource Text}"
@@ -28,7 +28,7 @@
       <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,31">
         <Image Source="Assets/Envo.png" Width="37" Height="37"/>
         <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-          <TextBlock Text="Envo" FontFamily="Segoe UI Variable Display, Segoe UI, Microsoft YaHei UI" FontWeight="Bold" FontSize="23"/>
+          <TextBlock Text="{x:Static local:App.DisplayName}" FontFamily="Segoe UI Variable Display, Segoe UI, Microsoft YaHei UI" FontWeight="Bold" FontSize="23"/>
           <TextBlock Text="{local:L NetworkOptimizer}" Style="{StaticResource MutedText}" FontSize="11"/>
         </StackPanel>
       </StackPanel>

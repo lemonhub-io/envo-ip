@@ -1,5 +1,5 @@
 ﻿#ifndef AppVersion
-  #define AppVersion "0.5.1"
+  #define AppVersion "0.5.2"
 #endif
 #ifndef Package
   #error Package is required
@@ -13,15 +13,15 @@
 
 [Setup]
 AppId=Envo.NetworkOptimizer
-AppName=Envo
+AppName=Envo IP
 AppVersion={#AppVersion}
 AppPublisher=lemonhub-io
-AppPublisherURL=https://github.com/lemonhub-io/envo
-DefaultDirName={localappdata}\Programs\Envo
-DefaultGroupName=Envo
+AppPublisherURL=https://github.com/lemonhub-io/envo-ip
+DefaultDirName={localappdata}\Programs\Envo IP
+DefaultGroupName=Envo IP
 UninstallDisplayIcon={app}\Envo.exe
 OutputDir={#Destination}
-OutputBaseFilename=Envo-Setup-win-x64
+OutputBaseFilename=Envo-IP-Setup-win-x64
 SetupIconFile=Assets\Envo.ico
 Compression=lzma2
 SolidCompression=yes
@@ -36,8 +36,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "chinesesimplified"; MessagesFile: "{#ChineseMessages}"
 
 [CustomMessages]
-english.LaunchEnvo=Launch Envo
-chinesesimplified.LaunchEnvo=启动 Envo
+english.LaunchEnvo=Launch Envo IP
+chinesesimplified.LaunchEnvo=启动 Envo IP
 
 [Files]
 Source: "{#Package}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -45,13 +45,34 @@ Source: "{#Package}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs cr
 [Registry]
 Root: HKCU; Subkey: "Software\Envo"; ValueType: string; ValueName: "InstallerLanguage"; ValueData: "{language}"; Flags: uninsdeletevalue uninsdeletekeyifempty
 
+[InstallDelete]
+Type: files; Name: "{userprograms}\Envo.lnk"; Check: IsPreviousEnvoShortcut
+
 [Icons]
-Name: "{userprograms}\Envo"; Filename: "{app}\Envo.exe"
+Name: "{userprograms}\Envo IP"; Filename: "{app}\Envo.exe"
 
 [Run]
 Filename: "{app}\Envo.exe"; Description: "{cm:LaunchEnvo}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+function IsPreviousEnvoShortcut: Boolean;
+var
+  Shell, Shortcut: Variant;
+  Path: String;
+begin
+  Result := False;
+  Path := ExpandConstant('{userprograms}\Envo.lnk');
+  if not FileExists(Path) then
+    Exit;
+  try
+    Shell := CreateOleObject('WScript.Shell');
+    Shortcut := Shell.CreateShortcut(Path);
+    Result := CompareText(Shortcut.TargetPath, ExpandConstant('{app}\Envo.exe')) = 0;
+  except
+    Log('Could not inspect the previous Envo Start menu shortcut');
+  end;
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   Command: String;

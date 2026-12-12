@@ -11,7 +11,7 @@ pub struct Cli {
 
 #[derive(Subcommand)]
 pub enum Command {
-    /// Read or write Envo's managed hosts entries
+    /// Read or write Envo IP's managed hosts entries
     Hosts {
         #[command(subcommand)]
         command: crate::hosts::Command,
@@ -44,9 +44,9 @@ pub enum Command {
         #[arg(long, default_value = "envo.json")]
         output: PathBuf,
     },
-    /// Remove Envo mappings from the hosts file
+    /// Remove Envo IP mappings from the hosts file
     ClearHosts {
-        /// Hostname to remove from Envo mappings or omit to remove all
+        /// Hostname to remove from Envo IP mappings or omit to remove all
         #[arg(long = "host", value_name = "HOSTNAME", value_parser = crate::hosts::hostname)]
         hosts: Vec<String>,
         /// Hosts file to edit instead of the system file

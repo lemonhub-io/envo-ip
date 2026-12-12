@@ -34,19 +34,19 @@ jobs:
               select(.conclusion == "success" and .head_repository.full_name == $repo
                 and .head_branch == "main" and .path == ".github/workflows/windows.yml")
               | .head_sha')"
-          gh run download "$BUILD_RUN" --repo "$GITHUB_REPOSITORY" --name envo-windows-x64 --dir release
+          gh run download "$BUILD_RUN" --repo "$GITHUB_REPOSITORY" --name envo-ip-windows-x64 --dir release
           gh run download "$BUILD_RUN" --repo "$GITHUB_REPOSITORY" --name envo-windows-evidence --dir evidence
           (cd release && sha256sum --check SHA256SUMS.txt)
           {
-            printf '%s\n\n' 'Envo for Windows 11 x64 with a native desktop interface and the bundled Rust engine.'
+            printf '%s\n\n' 'Envo IP for Windows 11 x64 with a native desktop interface and the bundled Rust engine.'
             printf '%s\n' '- Cloudflare and GitHub route scans, verified IP rankings, history, and JSON export'
             printf '%s\n' '- Tray scheduling, optional launch at sign-in, and administrator-controlled hosts management'
             printf '%s\n' '- Simplified Chinese installer and desktop interface with instant language switching'
             printf '%s\n\n' '- Light, dark, and system appearance'
             printf '%s\n\n' 'Use the installer for a Start menu shortcut or extract the complete portable ZIP. The installer is unsigned.'
-            printf '%s\n\n' '安装程序和客户端均支持简体中文。在设置的偏好设置中选择语言并保存，即可立即切换。'
+            printf '%s\n\n' 'Envo 已更名为 Envo IP。使用安装程序可直接升级并继续使用已有设置。安装程序和客户端均支持简体中文。'
             printf '[Windows build and installation check](https://github.com/%s/actions/runs/%s)\n' "$GITHUB_REPOSITORY" "$BUILD_RUN"
           } > release-notes.md
           gh release create "windows-v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$revision" \
-            --title "Envo for Windows $VERSION" --notes-file release-notes.md \
-            release/Envo-Setup-win-x64.exe release/Envo-Portable-win-x64.zip release/SHA256SUMS.txt evidence/envo-windows.png
+            --title "Envo IP for Windows $VERSION" --notes-file release-notes.md \
+            release/Envo-IP-Setup-win-x64.exe release/Envo-IP-Portable-win-x64.zip release/SHA256SUMS.txt evidence/envo-windows.png

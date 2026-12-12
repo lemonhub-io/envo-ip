@@ -17,12 +17,12 @@ const BOM: &[u8] = b"\xef\xbb\xbf";
 
 #[derive(Subcommand)]
 pub enum Command {
-    /// Print the Envo-managed entries as JSON
+    /// Print the entries managed by Envo IP as JSON
     List {
         #[arg(long)]
         hosts_file: Option<PathBuf>,
     },
-    /// Apply entries from a verified scan to the Envo-managed block
+    /// Apply entries from a verified scan to the managed hosts block
     Apply {
         #[arg(long, value_parser = parse_entry, required = true)]
         entry: Vec<(String, IpAddr)>,
@@ -150,7 +150,7 @@ impl HostsFile {
             for (name, &ip) in entries {
                 ensure!(
                     !has_mapping(&document.unmanaged, name.as_bytes()),
-                    "hostname {name} already has a mapping outside the Envo block"
+                    "hostname {name} already has a mapping outside the Envo IP block"
                 );
                 document.entries.insert(name.clone(), ip);
             }
@@ -252,11 +252,11 @@ impl Document {
             let contents = line.strip_suffix(b"\n").unwrap_or(line);
             let contents = contents.strip_suffix(b"\r").unwrap_or(contents);
             if contents == BEGIN.as_bytes() {
-                ensure!(!found, "more than one Envo hosts block");
+                ensure!(!found, "more than one Envo IP hosts block");
                 found = true;
                 inside = true;
             } else if contents == END.as_bytes() {
-                ensure!(inside, "unexpected end of Envo hosts block");
+                ensure!(inside, "unexpected end of Envo IP hosts block");
                 inside = false;
             } else if inside {
                 let mut fields = std::str::from_utf8(contents)?.split_ascii_whitespace();
@@ -265,7 +265,7 @@ impl Document {
                     .context("missing managed IP")?
                     .parse::<IpAddr>()?;
                 let name = fields.next().context("missing managed hostname")?;
-                ensure!(fields.next().is_none(), "invalid entry in Envo hosts block");
+                ensure!(fields.next().is_none(), "invalid entry in Envo IP hosts block");
                 let name = hostname(name).map_err(|error| anyhow!(error))?;
                 ensure!(
                     document.entries.insert(name, ip).is_none(),
@@ -275,7 +275,7 @@ impl Document {
                 document.unmanaged.extend_from_slice(line);
             }
         }
-        ensure!(!inside, "unterminated Envo hosts block");
+        ensure!(!inside, "unterminated Envo IP hosts block");
         Ok(document)
     }
 

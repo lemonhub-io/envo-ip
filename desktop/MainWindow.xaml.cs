@@ -52,7 +52,7 @@ public partial class MainWindow : Window
         menu.Items.Add(Text("CancelScan"), null, (_, _) => scanCancellation?.Cancel()).Name = "CancelScan";
         menu.Items.Add(new WinForms.ToolStripSeparator());
         menu.Items.Add(Text("QuitEnvo"), null, async (_, _) => await QuitAsync()).Name = "QuitEnvo";
-        tray = new WinForms.NotifyIcon { Icon = trayIcon, Text = "Envo", ContextMenuStrip = menu };
+        tray = new WinForms.NotifyIcon { Icon = trayIcon, Text = App.DisplayName, ContextMenuStrip = menu };
         tray.DoubleClick += (_, _) => ActivateFromTray();
         scheduler.Tick += ScheduleTick;
         ActivityGrid.SelectionChanged += (_, _) => RenderActivityDetail();

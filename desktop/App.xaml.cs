@@ -5,6 +5,8 @@ namespace Envo;
 
 public partial class App : Application
 {
+    public const string DisplayName = "Envo IP";
+
     private Mutex? instance;
     private EventWaitHandle? activate;
     private RegisteredWaitHandle? activationListener;
@@ -44,7 +46,7 @@ public partial class App : Application
         catch (Exception error)
         {
             string fallback = e.Args.FirstOrDefault() == "--hosts-elevated" ? "HostsFailed" : "StartupFailed";
-            MessageBox.Show(Explain(error, fallback), "Envo", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(Explain(error, fallback), DisplayName, MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
         }
     }
@@ -88,7 +90,7 @@ public partial class App : Application
         catch (UnauthorizedAccessException)
         {
             MessageBox.Show(Text("AlreadyElevated"),
-                "Envo", MessageBoxButton.OK, MessageBoxImage.Information);
+                DisplayName, MessageBoxButton.OK, MessageBoxImage.Information);
             return false;
         }
         catch (WaitHandleCannotBeOpenedException)

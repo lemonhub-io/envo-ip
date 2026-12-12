@@ -49,7 +49,7 @@ pub enum Command {
         #[arg(long, default_value = "envo-github.json")]
         output: PathBuf,
     },
-    /// Remove Envo hosts mappings for GitHub domains
+    /// Remove Envo IP hosts mappings for GitHub domains
     ClearHosts {
         /// Remove a specific hostname or omit to clear built-in GitHub hostnames
         #[arg(long = "domain", value_parser = hostname)]

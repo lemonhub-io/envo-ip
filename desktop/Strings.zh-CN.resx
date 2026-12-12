@@ -133,10 +133,10 @@
     <value>已管理的映射</value>
   </data>
   <data xml:space="preserve" name="PreserveHosts">
-    <value>Envo 仅修改由它管理的条目</value>
+    <value>Envo IP 仅修改由它管理的条目</value>
   </data>
   <data xml:space="preserve" name="NoMappings">
-    <value>没有 Envo 管理的映射</value>
+    <value>没有 Envo IP 管理的映射</value>
   </data>
   <data xml:space="preserve" name="ManagedHostsMappings">
     <value>已管理的 hosts 映射</value>
@@ -316,13 +316,13 @@
     <value>语言</value>
   </data>
   <data xml:space="preserve" name="OpenEnvo">
-    <value>打开 Envo</value>
+    <value>打开 Envo IP</value>
   </data>
   <data xml:space="preserve" name="CancelScan">
     <value>取消扫描</value>
   </data>
   <data xml:space="preserve" name="QuitEnvo">
-    <value>退出 Envo</value>
+    <value>退出 Envo IP</value>
   </data>
   <data xml:space="preserve" name="CloudflareRoutes">
     <value>Cloudflare 线路</value>
@@ -337,7 +337,7 @@
     <value>为各项 GitHub 服务选择已验证的地址</value>
   </data>
   <data xml:space="preserve" name="HostsSubtitle">
-    <value>查看或移除 Envo 写入的地址</value>
+    <value>查看或移除 Envo IP 写入的地址</value>
   </data>
   <data xml:space="preserve" name="SettingsSubtitle">
     <value>调整扫描、自动化和界面外观</value>
@@ -469,13 +469,13 @@
     <value>已更新 {0} 条 hosts 映射</value>
   </data>
   <data xml:space="preserve" name="RemoveAllPrompt">
-    <value>从 hosts 移除 Envo 管理的所有条目</value>
+    <value>从 hosts 移除 Envo IP 管理的所有条目</value>
   </data>
   <data xml:space="preserve" name="RemoveMappings">
     <value>移除已管理的映射</value>
   </data>
   <data xml:space="preserve" name="MappingsCleared">
-    <value>已移除 Envo 管理的映射</value>
+    <value>已移除 Envo IP 管理的映射</value>
   </data>
   <data xml:space="preserve" name="MappingsRemoved">
     <value>已移除 {0} 条 hosts 映射</value>
@@ -595,34 +595,34 @@
     <value>DNS 主机名无效 {0}</value>
   </data>
   <data xml:space="preserve" name="MissingEngine">
-    <value>找不到 Envo 引擎，请重新安装或完整解压 ZIP</value>
+    <value>找不到 Envo IP 引擎，请重新安装或完整解压 ZIP</value>
   </data>
   <data xml:space="preserve" name="CannotStartEngine">
-    <value>无法启动 Envo 引擎</value>
+    <value>无法启动 Envo IP 引擎</value>
   </data>
   <data xml:space="preserve" name="EngineExit">
-    <value>Envo 引擎退出，错误代码 {0}</value>
+    <value>Envo IP 引擎退出，错误代码 {0}</value>
   </data>
   <data xml:space="preserve" name="StartAdminForHosts">
-    <value>请以管理员身份启动 Envo 以便定时更新 hosts</value>
+    <value>请以管理员身份启动 Envo IP 以便定时更新 hosts</value>
   </data>
   <data xml:space="preserve" name="ElevatedHostsFailed">
     <value>管理员进程未能更新 hosts</value>
   </data>
   <data xml:space="preserve" name="CannotStartAdmin">
-    <value>无法以管理员身份启动 Envo</value>
+    <value>无法以管理员身份启动 Envo IP</value>
   </data>
   <data xml:space="preserve" name="InvalidAdminRequest">
     <value>管理员 hosts 请求无效</value>
   </data>
   <data xml:space="preserve" name="AlreadyElevated">
-    <value>Envo 已在以管理员身份运行，请从托盘打开</value>
+    <value>Envo IP 已在以管理员身份运行，请从托盘打开</value>
   </data>
   <data xml:space="preserve" name="InvalidReport">
-    <value>无法读取 Envo 测速结果</value>
+    <value>无法读取 Envo IP 测速结果</value>
   </data>
   <data xml:space="preserve" name="StartupFailed">
-    <value>无法启动 Envo</value>
+    <value>无法启动 Envo IP</value>
   </data>
   <data xml:space="preserve" name="ScanFailed">
     <value>扫描失败</value>
@@ -670,7 +670,7 @@
     <value>请在 Windows 可选功能中启用 OpenSSH 客户端</value>
   </data>
   <data xml:space="preserve" name="UnmanagedConflict">
-    <value>此主机名在 Envo 管理范围外已有映射</value>
+    <value>此主机名在 Envo IP 管理范围外已有映射</value>
   </data>
   <data xml:space="preserve" name="HostsLocked">
     <value>hosts 文件正被占用</value>
